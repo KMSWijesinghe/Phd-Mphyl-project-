@@ -1,0 +1,63 @@
+.evaluation_container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+  }
+
+  .h1er,.h1erl{
+
+    text-align: center;
+ 
+    
+    color: #035a70;
+    
+  }
+
+  .h1erl{
+
+ margin-bottom: 40px;
+    
+  }
+
+  .h3er{
+   margin-bottom: 20px; 
+  }
+  .h3topic{
+    color: #035a70;
+    padding: 20px; 
+   }
+ 
+
+  .table-container {
+    overflow-x: auto;
+    padding: 16px;
+  }
+  .styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #030303;
+    text-align: left;
+  }
+  .styled-table th, .styled-table td {
+    border: 1px solid #333;
+    padding: 8px;
+  }
+  .styled-table thead tr {
+    background-color: #f0f0f0;
+  }
+  .center-text {
+    text-align: center;
+  }
+  .total-row {
+    font-weight: bold;
+    background-color: #f0f0f0;
+  }
+
+  .retrieved {
+    font-weight: normal; /* Make candidate name not bold */
+  }

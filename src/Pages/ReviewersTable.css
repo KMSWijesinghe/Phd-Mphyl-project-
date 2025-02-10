@@ -1,0 +1,54 @@
+
+
+
+
+.containerR {
+    padding: 20px;
+    width: 100vw; /* Full viewport width */
+    height: 100vh; /* Full viewport height */
+    
+  
+  }
+  
+  .titleR {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  
+  .table-containerR {
+    overflow-x: auto;
+  }
+  
+  .reviewers-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+  }
+  
+  .reviewers-table th, 
+  .reviewers-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+  }
+  
+  .reviewers-table th {
+    background-color: #f4f4f4;
+  }
+  
+  .reviewers-table tr:nth-child(even) {
+    background-color: #f9f9f9;
+  }
+  
+  .loading {
+    text-align: center;
+    font-size: 18px;
+  }
+  
+  .error {
+    text-align: center;
+    color: red;
+    font-size: 18px;
+  }
+  

@@ -1,0 +1,152 @@
+.AdminAll {
+    background-image: url('../images/background2.jpeg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* Common card styles */
+.StudentList,
+.addReviewers,
+.News {
+    margin-bottom: 3rem;
+    width: 100%;
+    max-width: 400px;
+    height: 450px;
+    color: #fff;
+    line-height: 1.5;
+    overflow: hidden;
+    background-color: rgba(0, 0, 0, 0.8);
+    padding: 1.25rem;
+    border-radius: 0.625rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.AdminHome {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 2rem;
+    font-family: Arial, sans-serif;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+    overflow: hidden;
+    background-color: rgba(180, 150, 6, 0.1);
+    border-radius: 0.625rem;
+    box-shadow: 0.3125rem 1.25rem 3.125rem rgba(0, 0, 0, 0.5);
+}
+
+.news-container {
+    max-height: 18.75rem;
+    overflow-y: auto;
+    padding: 0.625rem;
+    border: 1px solid #1a1818;
+    border-radius: 0.3125rem;
+    background-color: #141414;
+    width: 100%;
+}
+
+.news-container ul {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+
+.news-container li {
+    margin-bottom: 0.625rem;
+    padding: 0.3125rem 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.news-container small {
+    display: block;
+    margin-top: 0.3125rem;
+    color: #666;
+    font-size: 0.85em;
+}
+
+.news-container small {
+    display: block;
+    margin-top: 5px;
+    color: #666; /* Optional: Timestamp color */
+    font-size: 0.85em;
+}
+
+/* Media Queries */
+@media screen and (max-width: 1200px) {
+    .AdminHome {
+        padding: 1.5rem;
+        gap: 1rem;
+    }
+
+    .StudentList,
+    .addReviewers,
+    .News {
+        max-width: 350px;
+        min-height: 250px;
+    }
+}
+
+@media screen and (max-width: 968px) {
+    .AdminHome {
+        padding: 1rem;
+    }
+
+    .StudentList,
+    .addReviewers,
+    .News {
+        max-width: 300px;
+        min-height: 220px;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .AdminHome {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .StudentList,
+    .addReviewers,
+    .News {
+        width: 90%;
+        max-width: none;
+    }
+}
+
+/* Custom scrollbar for news container */
+.news-container::-webkit-scrollbar {
+    width: 0.5rem;
+}
+
+.news-container::-webkit-scrollbar-track {
+    background: #1a1818;
+}
+
+.news-container::-webkit-scrollbar-thumb {
+    background: #666;
+    border-radius: 0.25rem;
+}
+
+.news-container::-webkit-scrollbar-thumb:hover {
+    background: #888;
+}
+.reviewDetails{
+    color: #bb8115;
+    
+
+}
+.reviewDetails{
+    margin-left: 20px;
+    color: #fff;
+    width: 200px;
+    margin-top: 5px;
+}
