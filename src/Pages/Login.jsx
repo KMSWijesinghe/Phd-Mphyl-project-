@@ -27,7 +27,7 @@ export default function Login() {
         }
 
         try {
-            const res = await axios.post('http://localhost:5000/Login', loginValues, {
+            const res = await axios.post('http://172.18.2.39:5000/Login', loginValues, {
                 withCredentials: true
             });
 
