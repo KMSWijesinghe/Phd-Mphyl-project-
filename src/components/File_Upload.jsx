@@ -31,7 +31,7 @@ function File_Upload() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const res = await axios.get('http://localhost:5000/File_Upload');
+        const res = await axios.get('http://172.18.2.39:5000/File_Upload');
         if (res.data.Status === "Success") {
           setAuth(true);
           setName(res.data.name);

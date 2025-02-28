@@ -102,7 +102,7 @@ function Review_Document_Upload() {
 
     try {
       const response = await axios.post(
-        'http://localhost:5000/Review_Document_Upload',
+        'http://172.18.2.39:5000/Review_Document_Upload',
         formData,
         {
           headers: { 'Content-Type': 'multipart/form-data' },

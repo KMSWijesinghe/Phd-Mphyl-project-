@@ -16,7 +16,7 @@ function Review_Upload(){
 const handleUpload=()=>{
   const formdata = new FormData();
   formdata.append('pdf',file);
-  axios.post('http://localhost:5000/Review_Upload',formdata)
+  axios.post('http://172.18.2.39:5000/Review_Upload',formdata)
   .then(res=>console.log(res))
   .catch(err =>console.log(err));
 }

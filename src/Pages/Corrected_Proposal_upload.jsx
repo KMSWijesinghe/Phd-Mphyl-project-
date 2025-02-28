@@ -31,7 +31,7 @@ function Corrected_Proposal_upload() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const res = await axios.get('http://localhost:5000/Corrected_Proposal_upload');
+        const res = await axios.get('http://172.18.2.39:5000/Corrected_Proposal_upload');
         if (res.data.Status === "Success") {
           setAuth(true);
           setName(res.data.name);
@@ -122,7 +122,7 @@ function Corrected_Proposal_upload() {
 
     try {
       const response = await axios.post(
-        'http://localhost:5000/Corrected_Proposal_upload',
+        'http://172.18.2.39:5000/Corrected_Proposal_upload',
         formData,
         {
           headers: { 'Content-Type': 'multipart/form-data' },

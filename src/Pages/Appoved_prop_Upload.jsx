@@ -102,7 +102,7 @@ function Approved_Prop_upload() {
 
     try {
       const response = await axios.post(
-        'http://localhost:5000/Approved_Prop_upload',
+        'http://172.18.2.39:5000/Approved_Prop_upload',
         formData,
         {
           headers: { 'Content-Type': 'multipart/form-data' },

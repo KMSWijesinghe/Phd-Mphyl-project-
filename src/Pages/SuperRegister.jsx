@@ -6,7 +6,7 @@ import Footer from '../components/Footer'
 import './superregister.css'
 
 export default function SuperRegister() {
-	const [url, setUrl] = useState('http://localhost:3000/SuperRegister');
+	const [url, setUrl] = useState('http://172.18.2.39:3000/SuperRegister');
     const [registerValues, setRegisterValues] = useState({
         name: '',
         email: '',
@@ -24,7 +24,7 @@ export default function SuperRegister() {
         event.preventDefault();
         console.log("Registration form submitted");
 
-        axios.post('http://localhost:5000/SuperRegister', registerValues)
+        axios.post('http://172.18.2.39:5000/SuperRegister', registerValues)
             .then(res => {
                 if (res.data.Status === "Registration Success") {
 					alert("You have Registered Successfully");

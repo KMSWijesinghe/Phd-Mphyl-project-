@@ -22,7 +22,7 @@ export default function SupervisorHome() {
   axios.defaults.withCredentials = true;
   
   useEffect(()=>{
-    axios.get('http://localhost:5000/SupervisorHome')
+    axios.get('http://172.18.2.39:5000/SupervisorHome')
               .then(res => {
                   if (res.data.Status === "Success") {
                       setAuth(true)

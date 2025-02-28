@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 
 
 export default function RegisterStudentComp() {
-	const [url, setUrl] = useState('http://localhost:3000/');
+	const [url, setUrl] = useState('http://172.18.2.39:3000/');
     const [registerValues, setRegisterValues] = useState({
         name: '',
         email: '',
@@ -25,7 +25,7 @@ export default function RegisterStudentComp() {
         event.preventDefault();
         console.log("Registration form submitted");
 
-        axios.post('http://localhost:5000/RegisterStudentComp', registerValues)
+        axios.post('http://172.18.2.39:5000/RegisterStudentComp', registerValues)
             .then(res => {
                 if (res.data.Status === "Registration Success and Email Sent") {
 					alert("You have Registered Successfully");

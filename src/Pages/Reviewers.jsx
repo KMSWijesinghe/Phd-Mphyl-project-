@@ -9,7 +9,7 @@ export default function ReviewersTable() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/reviewers") // Adjust backend URL accordingly
+    fetch("http://172.18.2.39:5000/api/reviewers") // Adjust backend URL accordingly
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to fetch reviewers");
