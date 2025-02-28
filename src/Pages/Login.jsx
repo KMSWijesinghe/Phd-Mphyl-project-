@@ -6,7 +6,8 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
-export default function LoginAdmin() {
+export default function Login() {
+    console.log("🚀 This is the latest version!");
 
     const [loginValues, setLoginValues] = useState({
         email: '',
