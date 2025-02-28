@@ -25,7 +25,7 @@ export default function LoginAdmin() {
             return;
         }
 
-        axios.post('http://localhost:5000/LoginAdmin', loginValues)
+        axios.post('http://172.18.2.39:5000/LoginAdmin', loginValues)
             .then(res => {
                 if (res.data.Status === "Success") {
                     alert("Login Successful");

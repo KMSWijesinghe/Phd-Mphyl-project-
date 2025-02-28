@@ -44,7 +44,7 @@ const handleSupervisors = (event) => {
   event.preventDefault();
   console.log('Registration form submitted:', registerValues);
 
-  axios.post('http://localhost:5000/registration', registerValues)
+  axios.post('http://172.18.2.39:5000/registration', registerValues)
     .then((res) => {
       if (res.data.Status === 'Registration Success') {
         alert('Supervisor Registered Successfully');
@@ -64,7 +64,7 @@ const handleSupervisors = (event) => {
 
   // Authentication check
   useEffect(() => {
-    axios.get('http://localhost:5000/registrationProcess')
+    axios.get('http://172.18.2.39:5000/registrationProcess')
       .then((res) => {
         if (res.data.Status === 'Success') {
           setAuth(true);
@@ -127,7 +127,7 @@ const handleSupervisors = (event) => {
     }
   };
   const handleLogout = () => {
-    axios.get('http://localhost:5000/logout', {
+    axios.get('http://172.18.2.39:5000/logout', {
       withCredentials: true // Ensures cookies are sent with the request
     })
     .then(() => {
@@ -158,7 +158,7 @@ const handleSupervisors = (event) => {
   
   const handleApprovedReportClick = async () => {
     try {
-      const response = await axios.post('http://localhost:5000/review', { email });
+      const response = await axios.post('http://172.18.2.39:5000/review', { email });
       
       if (response.data.feedback_link_student) { // Use `feedback_link_student` from the response
         const link = response.data.feedback_link_student;
@@ -184,7 +184,7 @@ const handleSupervisors = (event) => {
       // Add loading state if needed
       setIsLoading(true);
   
-      const response = await axios.post('http://localhost:5000/review', { 
+      const response = await axios.post('http://172.18.2.39:5000/review', { 
         email: email 
       }, {
         headers: {

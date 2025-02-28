@@ -30,7 +30,7 @@ export default function TopicBox() {
         setIsDropdownVisible(false); // Close the dropdown
       };
 
-  const topic = "PHD/MPhil Students Portal adoooo"
+  const topic = "PHD/MPhil Students Portal"
   return (<div>
     <div className='home'>
     <Header/>

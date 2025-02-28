@@ -24,7 +24,7 @@ function Admin() {
     const fetchReviewers = async () => {
         try {
             setLoading(true);
-            const response = await axios.get('http://localhost:5000/reviewers');
+            const response = await axios.get('http://172.18.2.39:5000/reviewers');
             setReviewers(response.data);
             if (response.data.length > 0) {
                 setSelectedReviewer(response.data[0].id);
@@ -43,7 +43,7 @@ function Admin() {
             return;
         }
         try {
-            const response = await axios.get(`http://localhost:5000/supervisors/${studentDetails.studentEmail}`);
+            const response = await axios.get(`http://172.18.2.39:5000/supervisors/${studentDetails.studentEmail}`);
             setSupervisors(response.data);
         } catch (error) {
             setError('Failed to fetch supervisors');
@@ -126,9 +126,9 @@ const handleSendProposal = async () => {
         }
 
         //Generate evaluation form link dynamically
-        const evaluationFormLink = `http://localhost:3000/EvaluationForm?student=${encodeURIComponent(studentDetails.studentEmail)}&reviewer=${encodeURIComponent(selectedReviewerEmail)}`;
+        const evaluationFormLink = `http://172.18.2.39:3000/EvaluationForm?student=${encodeURIComponent(studentDetails.studentEmail)}&reviewer=${encodeURIComponent(selectedReviewerEmail)}`;
 
-        const response = await axios.post('http://localhost:5000/send-proposal', {
+        const response = await axios.post('http://172.18.2.39:5000/send-proposal', {
             reviewerEmail: selectedReviewerEmail,
             studentName: studentDetails.studentName,
             studentEmail: studentDetails.studentEmail,
@@ -166,7 +166,7 @@ const handleSendProposal1 = async () => {
             return;
         }
 
-        const response = await axios.post('http://localhost:5000/send-corrected-proposal', {
+        const response = await axios.post('http://172.18.2.39:5000/send-corrected-proposal', {
             reviewerEmail: selectedReviewerEmail,
             studentName: studentDetails.studentName,
             studentEmail: studentDetails.studentEmail,
