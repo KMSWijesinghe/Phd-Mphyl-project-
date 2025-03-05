@@ -62,7 +62,7 @@ const EvaluationForm = () => {
   const submitEvaluation = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post('http://localhost:5000/submit-evaluation', formData, {
+      const response = await axios.post('http://172.18.2.39:5000/submit-evaluation', formData, {
         headers: {
           'Content-Type': 'application/json'
         }

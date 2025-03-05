@@ -37,7 +37,7 @@ export default function EvaluationReportStudent() {
     const fetchEvaluationData = async () => {
       try {
         console.log("Fetching data for reportId:", reportId);
-        const response = await axios.get(`http://localhost:5000/get-evaluation/${reportId}`);
+        const response = await axios.get(`http://172.18.2.39:5000/get-evaluation/${reportId}`);
         console.log("Received data:", response.data);
         setEvaluationData(response.data);
       } catch (error) {

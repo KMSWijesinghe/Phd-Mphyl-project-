@@ -14,59 +14,56 @@ export default function AdminHome() {
     const [message, setMessage] = useState('')
     const [news, setNews] = useState([]);
     
-    useEffect(() => {
-        // Check if this is the main window or a popup
-        const isPopup = window.opener !== null;
+   useEffect(() => {
+    // Check if this is the main window or a popup
+    const isPopup = window.opener !== null;
+    
+    // Only run authentication check in main window
+    if (!isPopup) {
+        console.log("AdminHome useEffect triggered");
+        console.log("Current localStorage authToken:", localStorage.getItem("authToken"));
         
-        // Only run authentication check in main window
-        if (!isPopup) {
-            axios.get("http://172.18.2.39:5000/SupervisorHome", { withCredentials: true })
-                .then(res => {
-                    if (res.data.Status === "Success") {
-                        setAuth(true);
-                        setName(res.data.name);
-                        localStorage.setItem("authToken", "true"); 
-                        localStorage.setItem("userName", res.data.name);
-                    } else {
-                        setAuth(false);
-                        setMessage(res.data.Error);
-                        localStorage.removeItem("authToken");
-                        localStorage.removeItem("userName");
-                        navigate("/Login");
-                    }
+        axios.get("http://172.18.2.39:5000/SupervisorHome", { 
+            withCredentials: true,
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(res => {
+            console.log("SupervisorHome Response:", res.data);
+            
+            if (res.data.Status === "Success") {
+                setAuth(true);
+                setName(res.data.name);
+                localStorage.setItem("authToken", "true"); 
+                localStorage.setItem("userName", res.data.name);
+                
+                // Fetch additional data
+                Promise.all([
+                    axios.get('http://172.18.2.39:5000/students'),
+                    axios.get('http://172.18.2.39:5000/news')
+                ])
+                .then(([studentsResponse, newsResponse]) => {
+                    setStudents(studentsResponse.data);
+                    setNews(newsResponse.data);
                 })
-                .catch(err => {
-                    console.error("Authentication error:", err);
-                    setAuth(false);
-                    setMessage("Server Error");
-                    localStorage.removeItem("authToken");
-                    localStorage.removeItem("userName");
-                    navigate("/Login");
+                .catch(error => {
+                    console.error('Error fetching additional data:', error);
                 });
-
-            // Fetch students and news only in main window
-            const fetchStudents = async () => {
-                try {
-                    const response = await axios.get('http://172.18.2.39:5000/students');
-                    setStudents(response.data);
-                } catch (error) {
-                    console.error('Error fetching students:', error);
-                }
-            };
-
-            const fetchNews = async () => {
-                try {
-                    const response = await axios.get('http://172.18.2.39:5000/news');
-                    setNews(response.data);
-                } catch (error) {
-                    console.error('Error fetching news:', error);
-                }
-            };
-
-            fetchStudents();
-            fetchNews();
-        }
-    }, []);
+            } else {
+                throw new Error(res.data.Error || "Authentication Failed");
+            }
+        })
+        .catch(err => {
+            console.error("Authentication error:", err);
+            setAuth(false);
+            setMessage(err.message || "Server Error");
+            localStorage.removeItem("authToken");
+            localStorage.removeItem("userName");
+            navigate("/Login");
+        });
+    }
+}, [navigate]); // Add navigate to dependency array
 
     const handleStudentChange = (event) => {
         const selectedStudent = students.find(student => student.student_id.toString() === event.target.value);
