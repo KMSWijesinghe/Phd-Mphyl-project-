@@ -30,6 +30,7 @@ export default function Login() {
             .then(res => {
                 if (res.data.Status === "Success") {
                     alert("Login Successful");
+                    console.log("Navigating to AdminHome");
                     navigate('/AdminHome'); // Redirect to dashboard after login
                 } else {
                     alert(res.data.Status); // Display appropriate message
