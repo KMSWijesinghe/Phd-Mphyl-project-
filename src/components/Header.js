@@ -1,6 +1,7 @@
 import React from 'react'
 import './Header.css'
 import logo from '../images/logoMed.png';
+import logokel from '../images/KelLogo.png';
 
 
 export default function Header() {
@@ -9,7 +10,7 @@ export default function Header() {
     <header>     
 	<div class="topicBox">
         <div className='logo'>
-            <img className='left' src="https://www.kln.ac.lk/images/university-of-kelaniya-logo.png"  ></img> 
+            <img className='left' src={logokel}  ></img> 
             <h1 className='h1'>{topic}</h1>
             <img className='right'src={logo}  ></img>
         </div>
