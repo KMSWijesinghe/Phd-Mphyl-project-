@@ -51,7 +51,7 @@ export default function Login() {
 
 			<div class="signup">
 				<form onSubmit={handleLogin}>
-					<label htmlFor="chk" aria-hidden="true">Login Admin</label>
+					<label htmlFor="chk" aria-hidden="true">Login</label>
 					
 					<input type="email" name="email" placeholder="Email" required=""
                      onChange={e => setLoginValues({ ...loginValues,email: e.target.value })}/>

@@ -9,7 +9,7 @@ export default function AdminHome() {
     const [students, setStudents] = useState([]);
     const [selectedStudents, setSelectedStudents] = useState('');
     const navigate = useNavigate();
-    const [auth, setAuth] = useState(localStorage.getItem("authToken") === "true");
+    const [auth, setAuth] = useState(Boolean(localStorage.getItem("authToken")));
     const [name, setName] = useState(localStorage.getItem("userName") || '');
     const [message, setMessage] = useState('')
     const [news, setNews] = useState([]);
@@ -35,8 +35,8 @@ export default function AdminHome() {
             if (res.data.Status === "Success") {
                 setAuth(true);
                 setName(res.data.name);
-                localStorage.setItem("authToken", "true"); 
-                localStorage.setItem("userName", res.data.name);
+                localStorage.setItem("authToken", res.data.authToken); 
+    localStorage.setItem("userName", res.data.name);
                 
                 // Fetch additional data
                 Promise.all([
