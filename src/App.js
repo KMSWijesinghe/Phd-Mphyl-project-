@@ -54,7 +54,7 @@ function App() {
           <Route path="/upload/final-approved-proposal" element={<File_Upload documentType="final_approved_proposal" />} />
 
           {/* Protected Admin Routes */}
-          <Route path="/AdminHome" element={<ProtectedRoute><AdminHome /></ProtectedRoute>}>
+          <Route path="/AdminHome" element={<AdminHome />}>
             <Route path="Admin" element={<Admin />} />
             <Route path="Review_Document_Upload" element={<Review_Document_Upload />} />
             <Route path="Reviewers" element={<ReviewersTable />} />

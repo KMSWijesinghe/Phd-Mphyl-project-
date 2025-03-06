@@ -15,6 +15,7 @@ export default function AdminHome() {
     const [news, setNews] = useState([]);
     
    useEffect(() => {
+    console.log("🚀 Adminhome triggered!");
     // Check if this is the main window or a popup
     const isPopup = window.opener !== null;
     
