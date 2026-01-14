@@ -8,7 +8,12 @@ import './Admin.css';
 // import Header from '../components/Header';
 // import Footer from '../components/Footer';
 
+
+
 function Admin() {
+
+
+
     const location = useLocation();
     const navigate = useNavigate();
     const studentDetails = location.state?.studentDetails;
@@ -22,6 +27,7 @@ function Admin() {
     const [error, setError] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
     const [showSuggestions, setShowSuggestions] = useState(false);
+
 
 
     useEffect(() => {
@@ -75,13 +81,24 @@ function Admin() {
         }
     };
 
+    const handleDownloadApplication = () => {
+        const link = studentDetails?.applicationFormLink;
+        if (link) window.open(link, "_blank");
+        else setError("Application form not available");
+    };
+
     const handleDownload2 = () => {
         if (studentDetails?.reviewReportA) {
             window.open(studentDetails.reviewReportA, "_blank");
+
         } else {
             setError("Proposal link not available");
         }
     };
+
+    useEffect(() => {
+        console.log("Admin studentDetails:", studentDetails);
+    }, [studentDetails]);
 
     const handleDownload1 = () => {
         if (studentDetails?.drive_view_link) {
@@ -245,14 +262,21 @@ function Admin() {
     return (
         <div className='Admin'>
             <div className='studentdetails'>
+
                 <h3>Name   : {studentDetails.studentName}</h3>
                 <h3>Email  : {studentDetails.studentEmail}</h3>
                 <h3>Tel    : {studentDetails.tel}</h3>
+
             </div>
             <div className='student'>
                 <div>
                     <button className='bttn' onClick={handleDownload}>
                         Download the proposal
+                    </button>
+                </div>
+                <div>
+                    <button className='bttn' onClick={handleDownloadApplication}>
+                        Download the Application
                     </button>
                 </div>
                 <div className="sellection">

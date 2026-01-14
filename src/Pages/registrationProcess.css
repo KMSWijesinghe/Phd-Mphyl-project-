@@ -1,18 +1,34 @@
+.registers {
 
+    /*  background-image: url('../images/medf3.jpg'); */
+    width: 100%;
+    min-height: 100vh;
+    background: linear-gradient(120deg,
+            #ccd1dd 0%,
+            #aa9da3 25%,
+            #c4c4d6 50%,
+            #cad6d3 75%,
+            #bfc3cc 100%);
+    background-size: 300% 300%;
+    animation: shineBG 12s ease infinite;
+}
 
-.registers{
+@keyframes shineBG {
+    0% {
+        background-position: 0% 50%;
+    }
 
-    background-image: url('../images/medf3.jpg');
-    background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  /*height: 100vh;*/
-  width: 100%;
-  min-height: 100vh;
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
 }
 
 .box {
-     
+
     width: 280px;
     padding: 20px;
     border-radius: 20px;
@@ -21,7 +37,7 @@
     font-weight: bold;
     color: white;
     background-color: #c79200;
-   
+
 }
 
 .green {
@@ -49,25 +65,24 @@
     margin-right: auto;
 }
 
-.btn
-{
-    margin-top: 10px; 
+.btn {
+    margin-top: 10px;
     width: 320px;
     padding: 10px;
 
 }
 
-.log
-{
+.log {
     margin-top: 5px;
     margin-left: 5em;
     width: 120px;
     padding: 1px;
 }
 
-.p{
+.p {
     color: aliceblue;
 }
+
 /* Common card styles */
 .containers,
 .addReviewers1 {
@@ -86,6 +101,7 @@
     align-items: center;
     justify-content: center;
 }
+
 .allcontainer {
     display: flex;
     justify-content: center;
@@ -102,4 +118,3 @@
     border-radius: 0.625rem;
     box-shadow: 0.3125rem 1.25rem 3.125rem rgba(0, 0, 0, 0.5);
 }
-

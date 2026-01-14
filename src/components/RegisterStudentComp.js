@@ -20,26 +20,47 @@ export default function RegisterStudentComp() {
 
 
   const navigate = useNavigate();
+  const [applicationFormFile, setApplicationFormFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
 
   // Handle registration form submit
-  const handleRegister = (event) => {
+  const handleRegister = async (event) => {
     event.preventDefault();
-    console.log("Registration form submitted");
 
-    API.post('/RegisterStudentComp', registerValues)
-      .then(res => {
-        if (res.data.Status === "Registration Success and Email Sent") {
-          alert("You have Registered Successfully");
-          navigate('/LoginStudent');
-        } else {
-          alert(res.data.Error || "Registration failed");
-        }
-        console.log(res);
-      })
-      .catch(err => {
-        console.error(err);
-        alert("An error occurred during registration");
-      });
+    try {
+      if (!applicationFormFile) {
+        alert("Please upload the Application Form (PDF/Word).");
+        return;
+      }
+
+      setUploading(true);
+
+      const fd = new FormData();
+      fd.append("name", registerValues.name);
+      fd.append("email", registerValues.email);
+      fd.append("telNo", registerValues.telNo);
+      fd.append("tittle", registerValues.tittle);
+      fd.append("address", registerValues.address);
+      fd.append("field", registerValues.field);
+      fd.append("password", registerValues.password);
+
+      // IMPORTANT: field name must match backend upload.single("application_form")
+      fd.append("application_form", applicationFormFile);
+
+      const res = await API.post("/RegisterStudentComp", fd); // do not set Content-Type manually
+
+      if (res.data.Status === "Registration Success and Email Sent") {
+        alert("You have Registered Successfully");
+        navigate("/LoginStudent");
+      } else {
+        alert(res.data.Error || "Registration failed");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("An error occurred during registration: " + (err.response?.data?.Message || err.message));
+    } finally {
+      setUploading(false);
+    }
   };
 
 
@@ -86,7 +107,21 @@ export default function RegisterStudentComp() {
           <input type="password" name="password" placeholder="Password" required=""
             onChange={e => setRegisterValues({ ...registerValues, password: e.target.value })} />
 
-          <button >Sign up</button>
+          <label style={{ color: "#fff", marginBottom: "5px", marginTop: "10px", display: "block", fontSize: "18px" }}>
+            Application Form Upload
+          </label>
+
+          <input
+            type="file"
+            accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            onChange={(e) => setApplicationFormFile(e.target.files?.[0] || null)}
+            required
+          />
+
+          <button disabled={uploading}>
+            {uploading ? "Uploading..." : "Sign up"}
+          </button>
+
         </form>
       </div>
 
