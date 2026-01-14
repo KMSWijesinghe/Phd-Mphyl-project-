@@ -1,77 +1,86 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { useNavigate, Outlet } from 'react-router-dom';
-import './adminHome.css'
+import API from "../api";
+import './adminHome.css';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 
 export default function AdminHome() {
     const [students, setStudents] = useState([]);
-    const [selectedStudents, setSelectedStudents] = useState('');
+    const [selectedStudents, setSelectedStudents] = useState(null);
     const navigate = useNavigate();
+
     const [auth, setAuth] = useState(Boolean(localStorage.getItem("authToken")));
     const [name, setName] = useState(localStorage.getItem("userName") || '');
-    const [message, setMessage] = useState('')
+    const [message, setMessage] = useState('');
     const [news, setNews] = useState([]);
-    
-   useEffect(() => {
-    console.log("🚀 Adminhome triggered!");
-    // Check if this is the main window or a popup
-    const isPopup = window.opener !== null;
-    
-    // Only run authentication check in main window
-    if (!isPopup) {
-        console.log("AdminHome useEffect triggered");
-        console.log("Current localStorage authToken:", localStorage.getItem("authToken"));
-        
-        axios.get("http://172.18.2.39:5000/SupervisorHome", { 
-            withCredentials: true,
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        })
-        .then(res => {
-            console.log("SupervisorHome Response:", res.data);
-            
-            if (res.data.Status === "Success") {
-                setAuth(true);
-                setName(res.data.name);
-                localStorage.setItem("authToken", res.data.authToken); 
-    localStorage.setItem("userName", res.data.name);
-                
-                // Fetch additional data
-                Promise.all([
-                    axios.get('http://172.18.2.39:5000/students'),
-                    axios.get('http://172.18.2.39:5000/news')
-                ])
-                .then(([studentsResponse, newsResponse]) => {
-                    setStudents(studentsResponse.data);
-                    setNews(newsResponse.data);
-                })
-                .catch(error => {
-                    console.error('Error fetching additional data:', error);
-                });
-            } else {
-                throw new Error(res.data.Error || "Authentication Failed");
-            }
-        })
-        .catch(err => {
-            console.error("Authentication error:", err);
-            setAuth(false);
-            setMessage(err.message || "Server Error");
-            localStorage.removeItem("authToken");
-            localStorage.removeItem("userName");
-            navigate("/Login");
-        });
-    }
-}, [navigate]); // Add navigate to dependency array
 
-    const handleStudentChange = (event) => {
-        const selectedStudent = students.find(student => student.student_id.toString() === event.target.value);
-        setSelectedStudents(selectedStudent);
+    // ✅ Student search/autocomplete states
+    const [studentSearchTerm, setStudentSearchTerm] = useState('');
+    const [showStudentSuggestions, setShowStudentSuggestions] = useState(false);
+
+    useEffect(() => {
+        console.log("🚀 Adminhome triggered!");
+        const isPopup = window.opener !== null;
+        if (isPopup) return;
+
+        API.get("/SupervisorHome", {
+            withCredentials: true,
+            headers: { 'Content-Type': 'application/json' }
+        })
+            .then(res => {
+                console.log("SupervisorHome Response:", res.data);
+
+                if (res.data.Status === "Success") {
+                    setAuth(true);
+                    setName(res.data.name);
+                    localStorage.setItem("authToken", res.data.authToken);
+                    localStorage.setItem("userName", res.data.name);
+
+                    return Promise.all([API.get('/students'), API.get('/news')]);
+                } else {
+                    throw new Error(res.data.Error || "Authentication Failed");
+                }
+            })
+            .then(([studentsResponse, newsResponse]) => {
+                console.log("studentsResponse.data:", studentsResponse.data);
+                setStudents(Array.isArray(studentsResponse.data) ? studentsResponse.data : []);
+                setNews(newsResponse.data ?? []);
+            })
+            .catch(err => {
+                console.error("Authentication error:", err);
+                setAuth(false);
+                setMessage(err.message || "Server Error");
+                localStorage.removeItem("authToken");
+                localStorage.removeItem("userName");
+                navigate("/Login");
+            });
+    }, [navigate]);
+
+    // ✅ Filter students by name OR id (NO EMAIL)
+    const filteredStudents = students.filter((s) => {
+        const q = studentSearchTerm.trim().toLowerCase();
+        if (!q) return true;
+
+        const nm = String(s.name ?? '').toLowerCase();
+        const id = String(s.student_id ?? '');
+
+        return nm.includes(q) || id.includes(studentSearchTerm.trim());
+    });
+
+    // ✅ show first 10 when input is empty
+    const studentsToShow =
+        studentSearchTerm.trim() === ""
+            ? students.slice(0, 10)
+            : filteredStudents;
+
+    // ✅ Select from suggestions (ONLY NAME in input)
+    const handleSelectStudent = (student) => {
+        setSelectedStudents(student);
+        setStudentSearchTerm(student.name || '');
+        setShowStudentSuggestions(false);
     };
 
-    // Modified to keep student profile in the same window
     const handleGoToProfile = async () => {
         if (!selectedStudents) {
             alert('Please select a student');
@@ -79,9 +88,10 @@ export default function AdminHome() {
         }
 
         try {
-            const response = await axios.get(`http://172.18.2.39:5000/students/id/${encodeURIComponent(selectedStudents.student_id)}`);
+            const response = await API.get(`/students/id/${encodeURIComponent(selectedStudents.student_id)}`);
             const studentDetails = response.data;
-            navigate('/AdminHome/Admin', { 
+
+            navigate('/AdminHome/Admin', {
                 state: { studentDetails: studentDetails[0] }
             });
         } catch (error) {
@@ -90,25 +100,31 @@ export default function AdminHome() {
         }
     };
 
-    // Function to open reviewers in a popup window
     const openReviewersPopup = () => {
         const width = 800;
         const height = 600;
         const left = (window.screen.width / 2) - (width / 2);
         const top = (window.screen.height / 2) - (height / 2);
-        
+
         window.open(
-            "/AdminHome/Reviewers", 
+            "/AdminHome/Reviewers",
             "ReviewersWindow",
             `width=${width},height=${height},left=${left},top=${top}`
         );
     };
 
+    const [registerValues, setRegisterValues] = useState({
+        rew_name: '',
+        rew_email: '',
+        telNo: '',
+        address: '',
+        field: '',
+    });
+
     const handleReviwers = (event) => {
         event.preventDefault();
-        console.log("Registration form submitted");
 
-        axios.post('http://172.18.2.39:5000/AdminHome', registerValues)
+        API.post('/AdminHome', registerValues)
             .then(res => {
                 if (res.data.Status === "Registration Success") {
                     alert("Reviewer Registered Successfully");
@@ -122,74 +138,102 @@ export default function AdminHome() {
             });
     };
 
-    const [registerValues, setRegisterValues] = useState({
-        rew_name: '',
-        rew_email: '',
-        telNo: '',
-        address: '',
-        field: '',
-    });
-
     const handleLogout = () => {
-        axios.get("http://172.18.2.39:5000/logout", { withCredentials: true })
+        API.get("/logout", { withCredentials: true })
             .then(() => {
                 setAuth(false);
                 localStorage.removeItem("authToken");
                 localStorage.removeItem("userName");
                 navigate("/Login");
             })
-            .catch(err => {
-                console.error("Logout error:", err);
-            });
+            .catch(err => console.error("Logout error:", err));
     };
 
-    // Check if this is a popup window
     const isPopup = window.opener !== null;
-
-    // If this is a popup, only render the Outlet
-    if (isPopup) {
-        return <Outlet />;
-    }
+    if (isPopup) return <Outlet />;
 
     return (
         <div>
             <div className='AdminAll'>
-                <Header/>
+                <Header />
+
                 {auth ? (
                     <div>
                         <h2>You are Authorized--{name}</h2>
                         <button className='log' onClick={handleLogout}>Logout</button>
-                        <button 
-                            className='reviewDetails' 
-                            onClick={openReviewersPopup}
-                        >
+                        <button className='reviewDetails' onClick={openReviewersPopup}>
                             Reviewers Details...
                         </button>
                     </div>
                 ) : (
-                    <div>{navigate('/Login')}</div>
+                    <div>{message || 'Not authorized'}</div>
                 )}
 
-                <div className='AdminHome'>
-                    <div className='StudentList'>
+                <div className='AdminHome' style={{ overflow: "visible" }}>
+                    <div className='StudentList' style={{ overflow: "visible" }}>
                         <h3>Student List</h3>
-                        <select 
-                            value={selectedStudents ? selectedStudents.student_id : ''}
-                            onChange={handleStudentChange}
-                            className="select_block"
-                        >
-                            <option value="">Select a student</option>
-                            {students.map((student) => (
-                                <option 
-                                    key={student.student_id} 
-                                    value={student.student_id.toString()}
+
+                        {/* ✅ Student Search + Suggestions (NAME ONLY) */}
+                        <div style={{ position: "relative", width: "100%" }}>
+                            <input
+                                type="text"
+                                placeholder="Search student by name / ID..."
+                                value={studentSearchTerm}
+                                onChange={(e) => {
+                                    setStudentSearchTerm(e.target.value);
+                                    setShowStudentSuggestions(true);
+                                    setSelectedStudents(null); // force selection again
+                                }}
+                                onFocus={() => setShowStudentSuggestions(true)}
+                                className="select_block"
+                                style={{ marginBottom: "10px" }}
+                            />
+
+                            {showStudentSuggestions && (
+                                <div
+                                    style={{
+                                        position: "absolute",
+                                        top: "100%",
+                                        left: 0,
+                                        right: 0,
+                                        background: "white",
+                                        border: "1px solid #ccc",
+                                        borderRadius: "6px",
+                                        marginTop: "4px",
+                                        maxHeight: "220px",
+                                        overflowY: "auto",
+                                        zIndex: 99999,
+                                    }}
                                 >
-                                    {student.name}
-                                </option>
-                            ))}
-                        </select>
-                        <button 
-                            className='go_to_profile' 
+                                    {studentsToShow.length > 0 ? (
+                                        studentsToShow.map((student) => (
+                                            <div
+                                                key={student.student_id}
+                                                onClick={() => handleSelectStudent(student)}
+                                                style={{
+                                                    padding: "10px",
+                                                    cursor: "pointer",
+                                                    borderBottom: "1px solid #eee",
+                                                    color: "#000",
+                                                }}
+                                            >
+                                                <div style={{ fontWeight: "600" }}>
+                                                    {student.name}
+                                                </div>
+
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <div style={{ padding: "10px", color: "#777" }}>
+                                            No students found
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+
+                        <button
+                            className='go_to_profile'
                             type='button'
                             onClick={handleGoToProfile}
                             disabled={!selectedStudents}
@@ -197,45 +241,45 @@ export default function AdminHome() {
                             Go to Profile
                         </button>
                     </div>
-                    
+
                     <div className='addReviewers'>
                         <h3>Add Reviewers</h3>
                         <div className="signup">
                             <form onSubmit={handleReviwers}>
-                                <input 
-                                    type="varchar" 
-                                    name="rew_name" 
-                                    placeholder="Reviewer Name" 
-                                    required=""
-                                    onChange={e => setRegisterValues({ ...registerValues, rew_name: e.target.value })} 
+                                <input
+                                    type="text"
+                                    name="rew_name"
+                                    placeholder="Reviewer Name"
+                                    required
+                                    onChange={e => setRegisterValues({ ...registerValues, rew_name: e.target.value })}
                                 />
-                                <input 
-                                    type="email" 
-                                    name="rew_email" 
-                                    placeholder="Email" 
-                                    required=""
-                                    onChange={e => setRegisterValues({ ...registerValues, rew_email: e.target.value })} 
+                                <input
+                                    type="email"
+                                    name="rew_email"
+                                    placeholder="Email"
+                                    required
+                                    onChange={e => setRegisterValues({ ...registerValues, rew_email: e.target.value })}
                                 />
-                                <input 
-                                    type="text" 
-                                    name="telNo" 
-                                    placeholder="TelNo." 
-                                    required=""
-                                    onChange={e => setRegisterValues({ ...registerValues, telNo: e.target.value })} 
+                                <input
+                                    type="text"
+                                    name="telNo"
+                                    placeholder="TelNo."
+                                    required
+                                    onChange={e => setRegisterValues({ ...registerValues, telNo: e.target.value })}
                                 />
-                                <input 
-                                    type="text" 
-                                    name="address" 
-                                    placeholder="Address" 
-                                    required=""
-                                    onChange={e => setRegisterValues({ ...registerValues, address: e.target.value })} 
+                                <input
+                                    type="text"
+                                    name="address"
+                                    placeholder="Address"
+                                    required
+                                    onChange={e => setRegisterValues({ ...registerValues, address: e.target.value })}
                                 />
-                                <input 
-                                    type="varchar" 
-                                    name="field" 
-                                    placeholder="Qualification" 
-                                    required=""
-                                    onChange={e => setRegisterValues({ ...registerValues, field: e.target.value })} 
+                                <input
+                                    type="text"
+                                    name="field"
+                                    placeholder="Qualification"
+                                    required
+                                    onChange={e => setRegisterValues({ ...registerValues, field: e.target.value })}
                                 />
                                 <button type='submit'>Register</button>
                             </form>
@@ -260,9 +304,10 @@ export default function AdminHome() {
                         </div>
                     </div>
                 </div>
+
                 <Outlet />
             </div>
-            <Footer/> 
+            <Footer />
         </div>
     );
 }

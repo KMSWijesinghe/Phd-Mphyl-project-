@@ -1,6 +1,7 @@
 import './superregister.css'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
+import API from "../api";
 import React, { useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
@@ -14,7 +15,7 @@ export default function LoginStudent() {
 
     const navigate = useNavigate();
     axios.defaults.withCredentials = true;
-	// Handle login form submit
+    // Handle login form submit
     const handleLogin = (event) => {
         event.preventDefault();
         console.log("Login form submitted");
@@ -24,7 +25,7 @@ export default function LoginStudent() {
             return;
         }
 
-        axios.post('http://172.18.2.39:5000/LoginStudent', loginValues)
+        API.post('/LoginStudent', loginValues)
             .then(res => {
                 if (res.data.Status === "Success") {
                     alert("Login Successful");
@@ -39,29 +40,29 @@ export default function LoginStudent() {
                 alert("An error occurred during login");
             });
     };
-  return ( <div>
-  <div className='register1'>
-    <Header/>
-    <div class="main2">  	
-		<input type="checkbox" id="chk" aria-hidden="true"/>
+    return (<div>
+        <div className='register1'>
+            <Header />
+            <div class="main2">
+                <input type="checkbox" id="chk" aria-hidden="true" />
 
-			<div class="signup">
-				<form onSubmit={handleLogin}>
-					<label htmlFor="chk" aria-hidden="true">Login</label>
-					
-					<input type="email" name="email" placeholder="Email" required=""
-                     onChange={e => setLoginValues({ ...loginValues,email: e.target.value })}/>
-          
-         			<input type="password" name="password" placeholder="Password" required=""
-                     onChange={e => setLoginValues({ ...loginValues,password: e.target.value })}/>
-					<button type='submit'>Login</button>
-				</form>
-			</div>
+                <div class="signup">
+                    <form onSubmit={handleLogin}>
+                        <label htmlFor="chk" aria-hidden="true">Login</label>
 
-			
-	</div>
+                        <input type="email" name="email" placeholder="Email" required=""
+                            onChange={e => setLoginValues({ ...loginValues, email: e.target.value })} />
+
+                        <input type="password" name="password" placeholder="Password" required=""
+                            onChange={e => setLoginValues({ ...loginValues, password: e.target.value })} />
+                        <button type='submit'>Login</button>
+                    </form>
+                </div>
+
+
+            </div>
+        </div>
+        <Footer />
     </div>
-    <Footer/>
-   </div>
-  )
+    )
 }

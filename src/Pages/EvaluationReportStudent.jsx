@@ -2,21 +2,22 @@ import React, { useEffect, useState } from 'react';
 import './EvaluationReport.css';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import API from "../api";
 import { useLocation } from 'react-router-dom';
 import { useParams } from 'react-router-dom'; // Use useParams to get reportId from the URL
 import axios from 'axios';
 
 export default function EvaluationReportStudent() {
- {/*  const location = useLocation();
+  {/*  const location = useLocation();
   const params = new URLSearchParams(location.search);
   const studentEmail = params.get('student');
   const reviewerEmail = params.get('reviewer'); */}
   const { reportId } = useParams(); // Get reportId from the URL
   const [evaluationData, setEvaluationData] = useState(null);
 
-  
 
- {/* useEffect(() => {
+
+  {/* useEffect(() => {
     const fetchEvaluationData = async () => {
       try {
         console.log("Fetching data for:", studentEmail, reviewerEmail);
@@ -37,7 +38,7 @@ export default function EvaluationReportStudent() {
     const fetchEvaluationData = async () => {
       try {
         console.log("Fetching data for reportId:", reportId);
-        const response = await axios.get(`http://172.18.2.39:5000/get-evaluation/${reportId}`);
+        const response = await API.get(`/get-evaluation/${reportId}`);
         console.log("Received data:", response.data);
         setEvaluationData(response.data);
       } catch (error) {
@@ -112,10 +113,10 @@ export default function EvaluationReportStudent() {
           {evaluationData.rejectionReasons && (
             <h4 className='h3er'>Rejection Reasons: {evaluationData.rejection_reasons}</h4>
           )}
-          
-        
 
-          
+
+
+
         </div>
       </div>
 

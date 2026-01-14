@@ -1,10 +1,28 @@
 .AdminAll {
-    background-image: url('../images/medf6.JPG');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
     width: 100%;
     min-height: 100vh;
+    background: linear-gradient(120deg,
+            #ccd1dd 0%,
+            #aa9da3 25%,
+            #c4c4d6 50%,
+            #cad6d3 75%,
+            #bfc3cc 100%);
+    background-size: 300% 300%;
+    animation: shineBG 12s ease infinite;
+}
+
+@keyframes shineBG {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
 }
 
 /* Common card styles */
@@ -76,7 +94,8 @@
 .news-container small {
     display: block;
     margin-top: 5px;
-    color: #666; /* Optional: Timestamp color */
+    color: #666;
+    /* Optional: Timestamp color */
     font-size: 0.85em;
 }
 
@@ -139,12 +158,14 @@
 .news-container::-webkit-scrollbar-thumb:hover {
     background: #888;
 }
-.reviewDetails{
+
+.reviewDetails {
     color: #bb8115;
-    
+
 
 }
-.reviewDetails{
+
+.reviewDetails {
     margin-left: 20px;
     color: #fff;
     width: 200px;

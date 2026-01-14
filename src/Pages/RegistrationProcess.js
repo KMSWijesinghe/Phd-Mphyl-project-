@@ -3,74 +3,75 @@ import './registrationProcess.css'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { useNavigate, Link } from 'react-router-dom';
+import API from "../api";
 import axios from 'axios';
 
 
 function RegistrationProcess() {
   const navigate = useNavigate();
-  
-  
 
- 
+
+
+
 
   // State for proceed button
   const [canProceed, setCanProceed] = useState(false);
 
   // Set axios credentials
-  axios.defaults.withCredentials = true;
-
-// State for authentication
-const [auth, setAuth] = useState(false);
-const [message, setMessage] = useState('');
-const [name, setName] = useState('');
-const [email, setEmail] = useState('');
-const [isLoading, setIsLoading] = useState(false);
-const [reviewReportLink, setReviewReportLink] = useState(null);
-const [approvedReportLink, setApprovedReportLink] = useState(null);
-const [registerValues, setRegisterValues] = useState({
-  sup_name: '',
-  sup_email: '',
-  telNo: '',
-  qualifications: '',
-  role: '', // New field for supervisor role
-  student_email: '', // Include student email
-});
 
 
+  // State for authentication
+  const [auth, setAuth] = useState(false);
+  const [message, setMessage] = useState('');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [reviewReportLink, setReviewReportLink] = useState(null);
+  const [approvedReportLink, setApprovedReportLink] = useState(null);
+  const [registerValues, setRegisterValues] = useState({
+    sup_name: '',
+    sup_email: '',
+    telNo: '',
+    qualifications: '',
+    role: '', // New field for supervisor role
+    student_email: '', // Include student email
+  });
 
 
-// Handle registration form submit
-const handleSupervisors = (event) => {
-  event.preventDefault();
-  console.log('Registration form submitted:', registerValues);
 
-  axios.post('http://172.18.2.39:5000/registration', registerValues)
-    .then((res) => {
-      if (res.data.Status === 'Registration Success') {
-        alert('Supervisor Registered Successfully');
-       
-      } else {
-        alert(res.data.Error || 'Registration failed');
-      }
-      console.log(res);
-    })
-    .catch((err) => {
-      console.error(err);
-      alert('An error occurred during registration');
-    });
-};
+
+  // Handle registration form submit
+  const handleSupervisors = (event) => {
+    event.preventDefault();
+    console.log('Registration form submitted:', registerValues);
+
+    API.post('/registration', registerValues)
+      .then((res) => {
+        if (res.data.Status === 'Registration Success') {
+          alert('Supervisor Registered Successfully');
+
+        } else {
+          alert(res.data.Error || 'Registration failed');
+        }
+        console.log(res);
+      })
+      .catch((err) => {
+        console.error(err);
+        alert('An error occurred during registration');
+      });
+  };
 
 
 
   // Authentication check
   useEffect(() => {
-    axios.get('http://172.18.2.39:5000/registrationProcess')
+    API.get('/RegistrationProcess')
       .then((res) => {
         if (res.data.Status === 'Success') {
           setAuth(true);
           setName(res.data.name);
           setEmail(res.data.email);
-  
+
           // Include student email in registration values
           setRegisterValues((prev) => ({ ...prev, student_email: res.data.email }));
         } else {
@@ -85,8 +86,8 @@ const handleSupervisors = (event) => {
       });
   }, [navigate]);
 
-   // State for document upload tracking
-   const [documentStatus, setDocumentStatus] = useState({
+  // State for document upload tracking
+  const [documentStatus, setDocumentStatus] = useState({
     proposal: false,
     reviewReport: false,
     correctedProposal: false,
@@ -127,19 +128,19 @@ const handleSupervisors = (event) => {
     }
   };
   const handleLogout = () => {
-    axios.get('http://172.18.2.39:5000/logout', {
+    API.get('/logout', {
       withCredentials: true // Ensures cookies are sent with the request
     })
-    .then(() => {
-      setAuth(false);
-      navigate('/LoginStudent'); // Redirect to the login page
-    })
-    .catch(err => {
-      console.error("Logout error:", err.response ? err.response.data : err);
-    });
+      .then(() => {
+        setAuth(false);
+        navigate('/LoginStudent'); // Redirect to the login page
+      })
+      .catch(err => {
+        console.error("Logout error:", err.response ? err.response.data : err);
+      });
   };
 
- {/* const handleReviewReportClick = async () => {
+  {/* const handleReviewReportClick = async () => {
     try {
       const response = await axios.post('http://localhost:5000/review_report', { email });
       if (response.data.length > 0) {
@@ -155,11 +156,11 @@ const handleSupervisors = (event) => {
     }
   };
   */}
-  
+
   const handleApprovedReportClick = async () => {
     try {
-      const response = await axios.post('http://172.18.2.39:5000/review', { email });
-      
+      const response = await API.post('/review', { email });
+
       if (response.data.feedback_link_student) { // Use `feedback_link_student` from the response
         const link = response.data.feedback_link_student;
         setApprovedReportLink(link);
@@ -179,22 +180,22 @@ const handleSupervisors = (event) => {
       alert('User email not found. Please log in again.');
       return;
     }
-  
+
     try {
       // Add loading state if needed
       setIsLoading(true);
-  
-      const response = await axios.post('http://172.18.2.39:5000/review', { 
-        email: email 
+
+      const response = await API.post('/review', {
+        email: email
       }, {
         headers: {
           'Content-Type': 'application/json'
         }
       });
-  
+
       // Log the response for debugging
       console.log('Server response:', response);
-  
+
       if (response.data && response.data.rewFileLink) {
         const link = response.data.rewFileLink;
         setReviewReportLink(link);
@@ -211,7 +212,7 @@ const handleSupervisors = (event) => {
         response: error.response?.data,
         status: error.response?.status
       });
-      
+
       // More specific error messages based on the error type
       if (error.response) {
         // Server responded with an error status
@@ -227,42 +228,36 @@ const handleSupervisors = (event) => {
       setIsLoading(false);
     }
   };
- 
+
 
 
 
   return (
-  <div>
-    <div className='registers'>
-      <Header/>
-      
-      { 
-             auth ?
-           <div>
-          <h2>You are Autherized--{name}</h2>
-           <button className='log' onClick={handleLogout} >Logout</button>
-           </div>
-           :
-           <div>{
-            navigate('/Login')
-           }
-           </div>
-          
+    <div>
+      <div className='registers'>
+        <Header />
 
-             }
-     
-       <div className='allcontainer'>
+
+        {auth && (
+          <div>
+            <h2>You are Authorized -- {name}</h2>
+            <button className='log' onClick={handleLogout}>Logout</button>
+          </div>
+        )}
+
+
+        <div className='allcontainer'>
 
           <div className="containers">
             {/* Proposal Submit Button - Always enabled as first step */}
             <div>
-              <Link 
+              <Link
                 to="/File_Upload"
-                // No disabled link class for first document
+              // No disabled link class for first document
               >
-                <button 
+                <button
                   className='btn'
-                  // No disabled attribute for first document
+                // No disabled attribute for first document
                 >
                   Submit The Proposal
                 </button>
@@ -271,33 +266,33 @@ const handleSupervisors = (event) => {
 
             {/* Review Report Button - Enabled only after proposal */}
             <div>
-              
-                <button 
-                  className='btn' 
-                  onClick={handleApprovedReportClick}
-                >
-                  Review Report
-                </button>
-               
+
+              <button
+                className='btn'
+                onClick={handleApprovedReportClick}
+              >
+                Review Report
+              </button>
+
             </div>
 
             {/* Corrected Proposal Button */}
             <div>
-              <Link 
-                to="/Corrected_Proposal_upload" 
-               
+              <Link
+                to="/Corrected_Proposal_upload"
+
               >
-                <button 
-                  className='btn' 
-                 
+                <button
+                  className='btn'
+
                 >
                   Submit The Corrected Proposal
                 </button>
               </Link>
-              
+
             </div>
 
-          { /* 
+            { /* 
             <div>
               
                
@@ -314,78 +309,79 @@ const handleSupervisors = (event) => {
             </div> */}
 
             {/* Proceed Button */}
-            <button 
-              className="proceed-btn" 
+            <button
+              className="proceed-btn"
               onClick={handleProceed}
               disabled={!canProceed}
             >
               {canProceed ? 'Proceed to Home' : ' Proceed'}
             </button>
           </div>
-        
+
 
           <div className="addReviewers1">
             <h3>Add Supervisors</h3>
             <div className="signup">
-            <form onSubmit={handleSupervisors}>
-  <input
-    type="text"
-    name="sup_name"
-    placeholder="Supervisor Name"
-    required
-    onChange={(e) => setRegisterValues({ ...registerValues, sup_name: e.target.value })}
-  />
-  <input
-    type="email"
-    name="sup_email"
-    placeholder="Email"
-    required
-    onChange={(e) => setRegisterValues({ ...registerValues, sup_email: e.target.value })}
-  />
+              <form onSubmit={handleSupervisors}>
+                <input
+                  type="text"
+                  name="sup_name"
+                  placeholder="Supervisor Name"
+                  required
+                  onChange={(e) => setRegisterValues({ ...registerValues, sup_name: e.target.value })}
+                />
+                <input
+                  type="email"
+                  name="sup_email"
+                  placeholder="Email"
+                  required
+                  onChange={(e) => setRegisterValues({ ...registerValues, sup_email: e.target.value })}
+                />
 
-<input
-    type="text"
-    name="telNo."
-    placeholder="TelNo."
-    required
-    onChange={(e) => setRegisterValues({ ...registerValues, telNo: e.target.value })}
-  />
+                <input
+                  type="text"
+                  name="telNo."
+                  placeholder="TelNo."
+                  required
+                  onChange={(e) => setRegisterValues({ ...registerValues, telNo: e.target.value })}
+                />
 
-  <input
-    type="text"
-    name="qualification"
-    placeholder="Qualifications"
-    required
-    onChange={(e) => setRegisterValues({ ...registerValues, qualifications: e.target.value })}
-  />
+                <input
+                  type="text"
+                  name="qualification"
+                  placeholder="Qualifications"
+                  required
+                  onChange={(e) => setRegisterValues({ ...registerValues, qualifications: e.target.value })}
+                />
 
-  {/* Dropdown for Supervisor Role */}
-  <select
-  name="role"
-  required
-  value={registerValues.role || ""} // Bind the value to the state
-  onChange={(e) => setRegisterValues({ ...registerValues, role: e.target.value })}
->
-  <option value="" disabled>
-    Select Supervisor Role
-  </option>
-  <option value="Primary Supervisor">Main Supervisor</option>
-  <option value="Secondary Supervisor 1">Co. Supervisor 1</option>
-  <option value="Secondary Supervisor 2">Co. Supervisor 2</option>
-  <option value="Secondary Supervisor 3">Co. Supervisor 3</option>
-  <option value="Secondary Supervisor 4">Co. Supervisor 4</option>
-</select>
+                {/* Dropdown for Supervisor Role */}
+                <select
+                  name="role"
+                  required
+                  value={registerValues.role || ""} // Bind the value to the state
+                  onChange={(e) => setRegisterValues({ ...registerValues, role: e.target.value })}
+                >
+                  <option value="" disabled>
+                    Select Supervisor Role
+                  </option>
+                  <option value="Primary Supervisor">Main Supervisor</option>
+                  <option value="Secondary Supervisor 1">Co. Supervisor 1</option>
+                  <option value="Secondary Supervisor 2">Co. Supervisor 2</option>
+                  <option value="Secondary Supervisor 3">Co. Supervisor 3</option>
+                  <option value="Secondary Supervisor 4">Co. Supervisor 4</option>
+                  <option value="Industry Supervisor">Industry Supervisor</option>
+                </select>
 
-  <button type="submit">Register</button>
-</form>
+                <button type="submit">Register</button>
+              </form>
 
             </div>
           </div>
-            </div>
-       </div>
-      <Footer/>
+        </div>
+      </div>
+      <Footer />
     </div>
-    
+
   )
 }
 

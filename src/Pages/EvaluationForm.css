@@ -1,156 +1,217 @@
-/* CSS for the Evaluation Form */
+/* =========================
+   Formal Evaluation Form UI
+   (appearance only)
+   ========================= */
+
+:root {
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --border: #d5dbe3;
+  --text: #1f2a37;
+  --muted: #5b6776;
+  --heading: #0f1f3d;
+  --accent: #1f3a68;
+  /* formal navy */
+  --accent-hover: #162b4d;
+  --field-bg: #fbfcfe;
+  --focus: rgba(31, 58, 104, 0.25);
+}
 
 .evaluation-form-container {
-    width: 100%;
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 20px;
-    background-color: #f9f9f9;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-family: Arial, sans-serif;
+  width: 100%;
+  max-width: 860px;
+  margin: 24px auto;
+  padding: 26px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+}
+
+.form-title {
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+  margin: 6px 0 22px;
+  color: var(--heading);
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+}
+
+.form-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 18px 8px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 12px;
+  color: var(--heading);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 14px 0 6px;
+  color: var(--text);
+}
+
+.form-label1 {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 14px 0 6px;
+  color: var(--text);
+}
+
+/* your weight/percentage helper text */
+.description {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--muted);
+  display: block;
+  margin-top: 4px;
+  line-height: 1.35;
+}
+
+/* Inputs + Textareas */
+.form-input,
+.form-select,
+.form-textarea,
+textarea {
+  width: 100%;
+  padding: 11px 12px;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 14px;
+  box-sizing: border-box;
+  background: var(--field-bg);
+  color: var(--text);
+  outline: none;
+}
+
+/* Focus state = more formal */
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus);
+}
+
+/* Textareas */
+.form-textarea {
+  height: 120px;
+  resize: vertical;
+}
+
+/* Recommendation groups */
+.form-group {
+  margin: 14px 0 10px;
+  padding: 10px 10px 0;
+  border-radius: 8px;
+}
+
+/* Keep your custom label tags but style them formally */
+.form-group label,
+.form-group label1 {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--heading);
+  margin-left: 0;
+  /* remove heavy indentation for formal layout */
+  font-size: 14px;
+}
+
+/* ---------
+   RADIO UI
+   --------- */
+
+/* container holding radio options (the <div> after label1) */
+.form-group>div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  /* spacing between Yes/No */
+  padding: 8px 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* each radio label */
+.radio {
+  display: inline-flex;
+  /* inline = horizontal */
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text);
+  margin: 0;
+  /* remove vertical stacking */
+  cursor: pointer;
+}
+
+/* radio input sizing */
+input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  /* modern browsers */
+}
+
+/* Submit button */
+.submit-buttonForm,
+buttonForm {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  background-color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+  margin-top: 8px;
+  letter-spacing: 0.2px;
+}
+
+.submit-button:hover,
+buttonForm:hover {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+/* Small responsive polish */
+@media (max-width: 520px) {
+  .evaluation-form-container {
+    padding: 16px;
   }
-  
-  .form-title{
-    font-size: 24px;
-    font-weight: bold;
-    text-align: center;
-    margin-bottom: 20px;
-    color: #333;
-  }
-  
+
   .form-section {
-    margin-bottom: 20px;
-   
+    padding: 14px 14px 6px;
   }
 
- 
-  
-  .section-title {
-    font-size: 18px;
-    font-weight: bold;
-    margin-bottom: 10px;
-    color: #555;
-  }
-  
-  .form-label {
-    display: block;
-    font-size: 14px;
-    font-weight: bold;
-    margin-bottom: 5px;
-    color: #333;
+  .form-title {
+    font-size: 22px;
   }
 
-  .form-label1 {
-    display: block;
-    font-size: 14px;
-    
-    margin-bottom: 5px;
-    color: #333;
+  .form-group>div {
+    gap: 12px;
   }
-  
-  .form-input,
-  .form-select,
-  .form-textarea {
-    width: 100%;
-    padding: 10px;
-    font-size: 14px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    margin-bottom: 15px;
-    box-sizing: border-box;
-  }
-  
-  .form-textarea {
-    height: 100px;
-    resize: none;
-  }
-  
-  .submit-button {
-    display: block;
-    width: 100%;
-    padding: 10px;
-    font-size: 16px;
-    font-weight: bold;
-    color: #fff;
-    background-color: #007bff;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    text-align: center;
-  }
-  
-  .submit-button:hover {
-    background-color: #0056b3;
-  }
-  .description {
-    font-weight: normal;
-    font-size: 12px; 
-    color: #555;
-    display: block;
-    margin-top: 3px;
-  }
-
-  
-  
-  .form-group {
-    margin-bottom: 15px;
-  }
-  
-  .form-group label {
-    display: block;
-    font-weight: bold;
-    margin-bottom: 5px;
-    font-size: 18px;
-    margin-left: 100px;
-    color: rgb(11, 11, 12);
-  }
-  .form-group label1 {
-    display: block;
-    font-weight: bold;
-    margin-bottom: 5px;
-    font-size: 20px;
-    color: #161d24;
-    margin-left: 50px;
-  }
-  
-  textarea {
-    width: 100%;
-    padding: 8px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-size: 14px;
-    resize: vertical;
-  }
-  
-  input[type="radio"] {
-    width: 15px; /* Adjust the width */
-    height: 15px; /* Adjust the height */
-    margin: 0; 
-   
-    
-       
-  }
-  
-  button {
-    padding: 10px 20px;
-    background-color: #007bff;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 14px;
-  }
-  
-  button:hover {
-    background-color: #0056b3;
-  }
-
-  .radio{
-
-    display: block;
-    font-size: 14px;
-    
-    margin-bottom: 5px;
-    color: #333;
-  }
+}

@@ -7,12 +7,12 @@ import Footer from '../components/Footer';
 
 function File_Upload() {
   const navigate = useNavigate();
-  
+
   // Authentication states
   const [auth, setAuth] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  
+
   // File upload states
   const [file, setFile] = useState(null);
   const [uploadStatus, setUploadStatus] = useState({ type: '', message: '' });
@@ -23,7 +23,7 @@ function File_Upload() {
   // File validation constants
   const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
   const ALLOWED_TYPES = ['application/pdf'];
-  
+
   // Set axios defaults
   axios.defaults.withCredentials = true;
 
@@ -31,7 +31,7 @@ function File_Upload() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const res = await axios.get('http://172.18.2.39:5000/File_Upload');
+        const res = await axios.get('http://localhost:5000/File_Upload');
         if (res.data.Status === "Success") {
           setAuth(true);
           setName(res.data.name);
@@ -45,14 +45,14 @@ function File_Upload() {
         navigate('/LoginStudent');
       }
     };
-    
+
     checkAuth();
   }, [navigate]);
 
   // File validation helper
   const validateFile = useCallback((file) => {
     if (!file) return { valid: false, error: 'No file selected' };
-    
+
     if (!ALLOWED_TYPES.includes(file.type)) {
       return { valid: false, error: 'Only PDF files are allowed' };
     }
@@ -67,7 +67,7 @@ function File_Upload() {
   // Handle file selection
   const handleFile = useCallback((selectedFile) => {
     const validation = validateFile(selectedFile);
-    
+
     if (!validation.valid) {
       setUploadStatus({ type: 'error', message: validation.error });
       setFile(null);
@@ -82,7 +82,7 @@ function File_Upload() {
   const handleDrag = useCallback((e) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     if (e.type === "dragenter" || e.type === "dragover") {
       setDragActive(true);
     } else if (e.type === "dragleave") {
@@ -94,7 +94,7 @@ function File_Upload() {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    
+
     const droppedFile = e.dataTransfer.files[0];
     handleFile(droppedFile);
   }, [handleFile]);
@@ -102,7 +102,7 @@ function File_Upload() {
   // Handle file upload
   const handleUpload = async (e) => {
     e.preventDefault();
-    
+
     if (!file) {
       setUploadStatus({ type: 'error', message: 'Please select a proposal file' });
       return;
@@ -122,7 +122,7 @@ function File_Upload() {
 
     try {
       const response = await axios.post(
-        'http://172.18.2.39:5000/File_Upload',
+        'http://localhost:5000/File_Upload',
         formData,
         {
           headers: { 'Content-Type': 'multipart/form-data' },
@@ -177,8 +177,8 @@ function File_Upload() {
         <div className="upload-container">
           <form onSubmit={handleUpload}>
             <h2>Research Proposal Upload</h2>
-            
-            <div 
+
+            <div
               className={`drop-zone ${dragActive ? 'active' : ''} ${isUploading ? 'uploading' : ''}`}
               onDragEnter={handleDrag}
               onDragLeave={handleDrag}
@@ -219,7 +219,7 @@ function File_Upload() {
                   Uploading: {uploadProgress}%
                 </div>
                 <div className="progress-bar-container">
-                  <div 
+                  <div
                     className="progress-bar"
                     style={{ width: `${uploadProgress}%` }}
                   ></div>

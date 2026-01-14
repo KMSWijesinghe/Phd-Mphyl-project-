@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import API from "../api";
 import '../components/file_upload.css';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -101,8 +102,8 @@ function Approved_Prop_upload() {
     formData.append('email', studentEmail);
 
     try {
-      const response = await axios.post(
-        'http://172.18.2.39:5000/Approved_Prop_upload',
+      const response = await API.post(
+        '/Approved_Prop_upload',
         formData,
         {
           headers: { 'Content-Type': 'multipart/form-data' },
@@ -145,11 +146,11 @@ function Approved_Prop_upload() {
       <div className="mains">
         <div className="upload-container">
           <form onSubmit={handleUpload}>
-           
-            <h3 className='stdName'>Student: {studentDetails?.studentName}</h3>
-           
 
-            <div 
+            <h3 className='stdName'>Student: {studentDetails?.studentName}</h3>
+
+
+            <div
               className={`drop-zone ${dragActive ? 'active' : ''} ${isUploading ? 'uploading' : ''}`}
               onDragEnter={handleDrag}
               onDragLeave={handleDrag}
@@ -190,7 +191,7 @@ function Approved_Prop_upload() {
                   Uploading: {uploadProgress}%
                 </div>
                 <div className="progress-bar-container">
-                  <div 
+                  <div
                     className="progress-bar"
                     style={{ width: `${uploadProgress}%` }}
                   ></div>

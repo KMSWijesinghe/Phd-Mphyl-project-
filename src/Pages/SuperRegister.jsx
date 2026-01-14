@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import API from "../api";
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
@@ -6,7 +7,7 @@ import Footer from '../components/Footer'
 import './superregister.css'
 
 export default function SuperRegister() {
-	const [url, setUrl] = useState('http://172.18.2.39:3000/SuperRegister');
+    const [url, setUrl] = useState('http://localhost:3000/SuperRegister');
     const [registerValues, setRegisterValues] = useState({
         name: '',
         email: '',
@@ -15,7 +16,7 @@ export default function SuperRegister() {
         password: ''
     });
 
- 
+
 
     const navigate = useNavigate();
 
@@ -24,10 +25,10 @@ export default function SuperRegister() {
         event.preventDefault();
         console.log("Registration form submitted");
 
-        axios.post('http://172.18.2.39:5000/SuperRegister', registerValues)
+        API.post('/SuperRegister', registerValues)
             .then(res => {
                 if (res.data.Status === "Registration Success") {
-					alert("You have Registered Successfully");
+                    alert("You have Registered Successfully");
                     navigate('/login');
                 } else {
                     alert(res.data.Error || "Registration failed");
@@ -40,14 +41,14 @@ export default function SuperRegister() {
             });
     };
 
-    
+
 
     return (
-		
-		
+
+
 
         <div className='register'>
-			<Header/>
+            <Header />
             <div className="main">
                 <input type="checkbox" id="chk" aria-hidden="true" />
                 <div className="signup">
@@ -57,16 +58,16 @@ export default function SuperRegister() {
                             onChange={e => setRegisterValues({ ...registerValues, name: e.target.value })} />
                         <input type="email" name="email" placeholder="Email" required=""
                             onChange={e => setRegisterValues({ ...registerValues, email: e.target.value })} />
-                       
+
                         <input type="password" name="password" placeholder="Password" required=""
                             onChange={e => setRegisterValues({ ...registerValues, password: e.target.value })} />
                         <button type='submit'>Sign up</button>
                     </form>
                 </div>
 
-                
+
             </div>
-			<Footer/>
+            <Footer />
         </div>
     );
 }

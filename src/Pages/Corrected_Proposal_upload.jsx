@@ -1,18 +1,19 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import API from "../api";
 import '../components/file_upload.css';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 
 function Corrected_Proposal_upload() {
   const navigate = useNavigate();
-  
+
   // Authentication states
   const [auth, setAuth] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  
+
   // File upload states
   const [file, setFile] = useState(null);
   const [uploadStatus, setUploadStatus] = useState({ type: '', message: '' });
@@ -23,7 +24,7 @@ function Corrected_Proposal_upload() {
   // File validation constants
   const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
   const ALLOWED_TYPES = ['application/pdf'];
-  
+
   // Set axios defaults
   axios.defaults.withCredentials = true;
 
@@ -31,7 +32,7 @@ function Corrected_Proposal_upload() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const res = await axios.get('http://172.18.2.39:5000/Corrected_Proposal_upload');
+        const res = await API.get('/Corrected_Proposal_upload');
         if (res.data.Status === "Success") {
           setAuth(true);
           setName(res.data.name);
@@ -45,14 +46,14 @@ function Corrected_Proposal_upload() {
         navigate('/LoginStudent');
       }
     };
-    
+
     checkAuth();
   }, [navigate]);
 
   // File validation helper
   const validateFile = useCallback((file) => {
     if (!file) return { valid: false, error: 'No file selected' };
-    
+
     if (!ALLOWED_TYPES.includes(file.type)) {
       return { valid: false, error: 'Only PDF files are allowed' };
     }
@@ -67,7 +68,7 @@ function Corrected_Proposal_upload() {
   // Handle file selection
   const handleFile = useCallback((selectedFile) => {
     const validation = validateFile(selectedFile);
-    
+
     if (!validation.valid) {
       setUploadStatus({ type: 'error', message: validation.error });
       setFile(null);
@@ -82,7 +83,7 @@ function Corrected_Proposal_upload() {
   const handleDrag = useCallback((e) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     if (e.type === "dragenter" || e.type === "dragover") {
       setDragActive(true);
     } else if (e.type === "dragleave") {
@@ -94,7 +95,7 @@ function Corrected_Proposal_upload() {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    
+
     const droppedFile = e.dataTransfer.files[0];
     handleFile(droppedFile);
   }, [handleFile]);
@@ -102,7 +103,7 @@ function Corrected_Proposal_upload() {
   // Handle file upload
   const handleUpload = async (e) => {
     e.preventDefault();
-    
+
     if (!file) {
       setUploadStatus({ type: 'error', message: 'Please select a proposal file' });
       return;
@@ -121,8 +122,8 @@ function Corrected_Proposal_upload() {
     formData.append('email', email);
 
     try {
-      const response = await axios.post(
-        'http://172.18.2.39:5000/Corrected_Proposal_upload',
+      const response = await API.post(
+        '/Corrected_Proposal_upload',
         formData,
         {
           headers: { 'Content-Type': 'multipart/form-data' },
@@ -177,8 +178,8 @@ function Corrected_Proposal_upload() {
         <div className="upload-container">
           <form onSubmit={handleUpload}>
             <h2 className='h2'>Research Corrected Proposal Upload</h2>
-            
-            <div 
+
+            <div
               className={`drop-zone ${dragActive ? 'active' : ''} ${isUploading ? 'uploading' : ''}`}
               onDragEnter={handleDrag}
               onDragLeave={handleDrag}
@@ -219,7 +220,7 @@ function Corrected_Proposal_upload() {
                   Uploading: {uploadProgress}%
                 </div>
                 <div className="progress-bar-container">
-                  <div 
+                  <div
                     className="progress-bar"
                     style={{ width: `${uploadProgress}%` }}
                   ></div>

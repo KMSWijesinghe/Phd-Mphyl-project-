@@ -1,6 +1,7 @@
 import './EvaluationForm.css';
 import React, { useEffect, useState } from "react";
 import axios from 'axios';
+import API from "../api";
 import { useLocation } from "react-router-dom";
 
 
@@ -11,7 +12,11 @@ const EvaluationForm = () => {
 
   const location = useLocation();
   const params = new URLSearchParams(location.search);
-  
+  const [reviewedProposalFile, setReviewedProposalFile] = useState(null);
+  const [reviewedProposalLink, setReviewedProposalLink] = useState("");
+  const [uploadingReviewedProposal, setUploadingReviewedProposal] = useState(false);
+
+
   const [formData, setFormData] = useState({
     studentEmail: '',
     reviewerEmail: '',
@@ -25,6 +30,7 @@ const EvaluationForm = () => {
     contributionComments: '',
     formattingComments: '',
     totalScore: '',
+    reviewed_proposal: '',
     recommendWithoutRevision: '',
     recommend: '',
     reject: '',
@@ -40,10 +46,10 @@ const EvaluationForm = () => {
   useEffect(() => {
     const studentParam = params.get('student');  // Extract "student"
     const reviewerParam = params.get('reviewer');  // Extract "reviewer"
-  
+
     console.log("Extracted Student:", studentParam);
     console.log("Extracted Reviewer:", reviewerParam);
-  
+
     setFormData(prevData => ({
       ...prevData,
       studentEmail: studentParam || '',  // Assign it to studentEmail field
@@ -59,10 +65,55 @@ const EvaluationForm = () => {
     }));
   };
 
+  const uploadReviewedProposal = async () => {
+    if (!reviewedProposalFile) {
+      alert("Please select a PDF or Word file first.");
+      return;
+    }
+
+    if (!formData.studentEmail || !formData.reviewerEmail) {
+      alert("Student email or reviewer email missing. Please open the link again.");
+      return;
+    }
+
+    const fd = new FormData();
+    fd.append("file", reviewedProposalFile);
+    fd.append("studentEmail", formData.studentEmail);
+    fd.append("reviewerEmail", formData.reviewerEmail);
+
+    try {
+      setUploadingReviewedProposal(true);
+
+      // IMPORTANT: do not set Content-Type manually for FormData
+      const res = await API.post("/upload-reviewed-proposal", fd);
+
+      if (res.data?.Status === "Success") {
+        const link = res.data.DriveLink;
+        setReviewedProposalLink(link);
+
+        // store into formData too (so evaluation submit includes it if you want)
+        setFormData(prev => ({
+          ...prev,
+          reviewed_proposal: link
+        }));
+
+        alert("Reviewed proposal file has been uploaded successfully.");
+      } else {
+        alert(res.data?.Message || "File upload failed.");
+      }
+    } catch (err) {
+      console.error("Reviewed proposal upload error:", err);
+      alert("Upload failed: " + (err.response?.data?.Message || err.message));
+    } finally {
+      setUploadingReviewedProposal(false);
+    }
+  };
+
+
   const submitEvaluation = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post('http://172.18.2.39:5000/submit-evaluation', formData, {
+      const response = await API.post('/submit-evaluation', formData, {
         headers: {
           'Content-Type': 'application/json'
         }
@@ -83,7 +134,7 @@ const EvaluationForm = () => {
         {/* Section 1: Candidate Details */}
         <div className="form-section">
           <h2 className="section-title">1. Candidate Details</h2>
-          
+
           <label className="form-label" htmlFor="studentEmail">Student Email: </label>
           <input
             type="email"
@@ -216,6 +267,37 @@ const EvaluationForm = () => {
             placeholder="Total Score"
           />
         </div>
+
+        <label className="form-label1" htmlFor="reviewedProposalUpload">
+          Upload Reviewed Proposal:
+        </label>
+
+        <input
+          id="reviewedProposalUpload"
+          type="file"
+          accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          onChange={(e) => setReviewedProposalFile(e.target.files?.[0] || null)}
+          className="form-input"
+        />
+
+        <button
+          type="button"
+          className="submit-button"
+          onClick={uploadReviewedProposal}
+          disabled={uploadingReviewedProposal || !reviewedProposalFile}
+        >
+          {uploadingReviewedProposal ? "Uploading..." : "Upload Reviewed Proposal"}
+        </button>
+
+        {reviewedProposalLink && (
+          <p style={{ marginTop: "10px" }}>
+            Uploaded File Link:{" "}
+            <a href={reviewedProposalLink} target="_blank" rel="noreferrer">
+              Open in Drive
+            </a>
+          </p>
+        )}
+
 
         {/* Section 3: Recommendation */}
         <div className="form-section">
@@ -389,7 +471,7 @@ const EvaluationForm = () => {
           />
         </div>
 
-        <button  type="submit" className="submit-button">Submit</button>
+        <button type="submit" className="submit-button">Submit</button>
       </form>
     </div>
   );

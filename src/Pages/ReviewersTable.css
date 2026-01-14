@@ -1,54 +1,133 @@
-
-
-
-
+/* ===============================
+   CONTAINER (FIXED)
+================================ */
 .containerR {
-    padding: 20px;
-    width: 100vw; /* Full viewport width */
-    height: 100vh; /* Full viewport height */
-    
-  
+  padding: 20px;
+  width: 100%;
+  /* ✅ responsive */
+  max-width: 100%;
+  margin: 0 auto;
+  /* ✅ centered */
+  box-sizing: border-box;
+}
+
+/* ===============================
+   TITLE
+================================ */
+.titleR {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+/* ===============================
+   TABLE WRAPPER (SCROLL SAFE)
+================================ */
+.table-containerR {
+  width: 100%;
+  overflow-x: auto;
+  /* ✅ horizontal scroll on small screens */
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ===============================
+   TABLE
+================================ */
+.reviewers-table {
+  width: 100%;
+  min-width: 900px;
+  /* ✅ allows scrolling instead of breaking */
+  border-collapse: collapse;
+  background-color: white;
+}
+
+.reviewers-table th,
+.reviewers-table td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: left;
+  white-space: nowrap;
+  /* ✅ prevents ugly wrapping */
+}
+
+.reviewers-table th {
+  background-color: #f4f4f4;
+}
+
+.reviewers-table tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+/* ===============================
+   ACTION BUTTONS (FIXED ALIGNMENT)
+================================ */
+.actions-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* ✅ horizontal spacing */
+  white-space: nowrap;
+}
+
+/* Buttons */
+.btn-edit,
+.btn-delete,
+.btn-save,
+.btn-cancel {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-delete {
+  background-color: #e74c3c;
+  color: white;
+}
+
+/* ===============================
+   MODAL
+================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+}
+
+.modal {
+  background: #fff;
+  padding: 16px;
+  border-radius: 10px;
+  width: 420px;
+  max-width: 92%;
+}
+
+.modal-form input {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ===============================
+   SMALL SCREENS
+================================ */
+@media (max-width: 480px) {
+  .containerR {
+    padding: 12px;
   }
-  
-  .titleR {
-    font-size: 24px;
-    font-weight: bold;
-    margin-bottom: 10px;
-  }
-  
-  .table-containerR {
-    overflow-x: auto;
-  }
-  
+
   .reviewers-table {
-    width: 100%;
-    border-collapse: collapse;
-    background-color: white;
+    min-width: 700px;
+    /* ✅ smaller scroll width */
   }
-  
-  .reviewers-table th, 
-  .reviewers-table td {
-    border: 1px solid #ddd;
-    padding: 8px;
-    text-align: left;
-  }
-  
-  .reviewers-table th {
-    background-color: #f4f4f4;
-  }
-  
-  .reviewers-table tr:nth-child(even) {
-    background-color: #f9f9f9;
-  }
-  
-  .loading {
-    text-align: center;
-    font-size: 18px;
-  }
-  
-  .error {
-    text-align: center;
-    color: red;
-    font-size: 18px;
-  }
-  
+}
