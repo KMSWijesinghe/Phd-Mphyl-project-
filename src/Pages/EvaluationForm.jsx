@@ -1,6 +1,5 @@
 import './EvaluationForm.css';
 import React, { useEffect, useState } from "react";
-import axios from 'axios';
 import API from "../api";
 import { useLocation } from "react-router-dom";
 
@@ -12,12 +11,15 @@ const EvaluationForm = () => {
 
   const location = useLocation();
   const params = new URLSearchParams(location.search);
+  const reviewId = params.get('reviewId');
   const [reviewedProposalFile, setReviewedProposalFile] = useState(null);
   const [reviewedProposalLink, setReviewedProposalLink] = useState("");
   const [uploadingReviewedProposal, setUploadingReviewedProposal] = useState(false);
+  const [loadingAssignment, setLoadingAssignment] = useState(true);
 
 
   const [formData, setFormData] = useState({
+    reviewId: '',
     studentEmail: '',
     reviewerEmail: '',
     candidateName: '',
@@ -42,20 +44,37 @@ const EvaluationForm = () => {
     additionalComments: ''
   });
 
-  // Extract student email & reviewer email from URL
   useEffect(() => {
-    const studentParam = params.get('student');  // Extract "student"
-    const reviewerParam = params.get('reviewer');  // Extract "reviewer"
+    const loadAssignment = async () => {
+      if (!reviewId) {
+        setLoadingAssignment(false);
+        alert("Invalid evaluation link. Review ID is missing.");
+        return;
+      }
 
-    console.log("Extracted Student:", studentParam);
-    console.log("Extracted Reviewer:", reviewerParam);
+      try {
+        const response = await API.get(`/proposal-review/${reviewId}`);
+        const review = response.data;
 
-    setFormData(prevData => ({
-      ...prevData,
-      studentEmail: studentParam || '',  // Assign it to studentEmail field
-      reviewerEmail: reviewerParam || ''
-    }));
-  }, [location.search]);
+        setFormData(prevData => ({
+          ...prevData,
+          reviewId: String(review.review_id ?? ''),
+          studentEmail: review.student_email || '',
+          reviewerEmail: review.reviewer_email || ''
+        }));
+      } catch (error) {
+        console.error("Error loading proposal review:", error);
+        alert(
+          error.response?.data?.error ||
+          "Unable to load evaluation details from this link."
+        );
+      } finally {
+        setLoadingAssignment(false);
+      }
+    };
+
+    loadAssignment();
+  }, [reviewId]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -112,19 +131,59 @@ const EvaluationForm = () => {
 
   const submitEvaluation = async (e) => {
     e.preventDefault();
+
     try {
-      const response = await API.post('/submit-evaluation', formData, {
-        headers: {
-          'Content-Type': 'application/json'
+      let link = formData.reviewed_proposal || "";
+
+      // 1) If file selected, upload FIRST
+      if (reviewedProposalFile) {
+        setUploadingReviewedProposal(true);
+
+        const fd = new FormData();
+        fd.append("file", reviewedProposalFile);
+        fd.append("studentEmail", formData.studentEmail);
+        fd.append("reviewerEmail", formData.reviewerEmail);
+
+        const uploadRes = await API.post("/upload-reviewed-proposal", fd);
+
+        if (uploadRes.data?.Status !== "Success") {
+          alert(uploadRes.data?.Message || "Reviewed proposal upload failed.");
+          return;
         }
-      });
-      console.log(response.data.message);
-      alert('Evaluation submitted successfully!');
+
+        link = uploadRes.data.DriveLink || "";
+        setReviewedProposalLink(link);
+
+        // keep state updated (optional)
+        setFormData((prev) => ({ ...prev, reviewed_proposal: link }));
+      }
+
+      // 2) Submit evaluation AFTER you have the link
+      await API.post(
+        "/submit-evaluation",
+        { ...formData, reviewed_proposal: link },
+        { headers: { "Content-Type": "application/json" } }
+      );
+
+      alert("Evaluation submitted successfully!");
     } catch (error) {
-      console.error('Error submitting evaluation:', error);
-      alert("An error occurred during submission: " + error.message);
+      console.error("Error submitting evaluation:", error);
+      alert(
+        "An error occurred during submission: " +
+        (error.response?.data?.Message ||
+          error.response?.data?.Error ||
+          error.message)
+      );
+    } finally {
+      setUploadingReviewedProposal(false);
     }
   };
+
+
+
+  if (loadingAssignment) {
+    return <div className="evaluation-form-container">Loading...</div>;
+  }
 
   return (
     <div className="evaluation-form-container">
@@ -280,14 +339,7 @@ const EvaluationForm = () => {
           className="form-input"
         />
 
-        <button
-          type="button"
-          className="submit-button"
-          onClick={uploadReviewedProposal}
-          disabled={uploadingReviewedProposal || !reviewedProposalFile}
-        >
-          {uploadingReviewedProposal ? "Uploading..." : "Upload Reviewed Proposal"}
-        </button>
+
 
         {reviewedProposalLink && (
           <p style={{ marginTop: "10px" }}>

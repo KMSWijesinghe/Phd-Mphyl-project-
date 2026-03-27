@@ -5,7 +5,7 @@ import logokel from '../images/KelLogo.png';
 
 
 export default function Header() {
-  const topic = "Post Graduate Student Portal"
+  const topic = "Postgraduate Student Portal"
   return (
     <header>
       <div class="topicBox">

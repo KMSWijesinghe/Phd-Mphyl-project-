@@ -36,13 +36,33 @@ export default function TopicBox() {
       <Header />
       <div className="container">
 
+        <div className="top-buttons">
+          <Link
+            to="https://fgs.kln.ac.lk/index.php/more/download-forms-for-mphil-phd-students/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <button className="register-button1">
+              DOWNLOAD FORMS
+            </button>
+          </Link>
 
+          <Link
+            to="https://fgs.kln.ac.lk/index.php/more/guidelines/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <button className="register-button1">
+              GUIDELINES
+            </button>
+          </Link>
+        </div>
 
 
 
         {/* Register Section */}
         <div className="register-section">
-          <h3 className='h3'>Register</h3>
+          <h3 className='h3'>REGISTER</h3>
           <Link to="/RegisterStudent">
             <button className="register-button">STUDENT REGISTRATION</button>
           </Link>
@@ -52,7 +72,7 @@ export default function TopicBox() {
     */}
           <div className="dropdown-container">
             <button className="register-button" onClick={toggleDropdown}>
-              Login Options
+              LOGIN OPTIONS
             </button>
             {isDropdownVisible && (
               <div className="dropdown-menu">

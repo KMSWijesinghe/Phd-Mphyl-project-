@@ -1,55 +1,53 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import API from "../api";
 import './Admin.css';
 
-// Removed unused imports
-// import Header from '../components/Header';
-// import Footer from '../components/Footer';
-
-
-
 function Admin() {
-
-
-
     const location = useLocation();
     const navigate = useNavigate();
     const studentDetails = location.state?.studentDetails;
 
     const [reviewers, setReviewers] = useState([]);
-    const [supervisors, setSupervisors] = useState([]); // Store supervisors here
-    const [students, setStudents] = useState([]);
-    const [selectedReviewer, setSelectedReviewer] = useState('');
-    const [selectedReviewerEmail, setSelectedReviewerEmail] = useState('');
+    const [supervisors, setSupervisors] = useState([]);
+
+    // ✅ NEW: store 2 selected reviewers
+    const [selectedReviewers, setSelectedReviewers] = useState([]); // [{id,name,email}]
+    const [selectedReviewerEmails, setSelectedReviewerEmails] = useState([]); // ["a@..","b@.."]
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [tileMessages, setTileMessages] = useState({
+        proposal: '',
+        application: '',
+        reviewers: '',
+        reviewReport: ''
+    });
     const [searchTerm, setSearchTerm] = useState('');
     const [showSuggestions, setShowSuggestions] = useState(false);
 
-
+    const setTileMessage = (tile, message) => {
+        setTileMessages({
+            proposal: '',
+            application: '',
+            reviewers: '',
+            reviewReport: '',
+            [tile]: message
+        });
+    };
 
     useEffect(() => {
         const fetchReviewers = async () => {
             try {
                 setLoading(true);
                 const response = await API.get('/reviewers');
-                setReviewers(response.data);
-                if (response.data.length > 0) {
-                    setSelectedReviewer(response.data[0].id);
-                    setSelectedReviewerEmail(response.data[0].email);
-                }
+                setReviewers(response.data || []);
             } catch (error) {
                 setError('Failed to fetch reviewers');
             } finally {
                 setLoading(false);
             }
         };
-
-
-
-
 
         const fetchSupervisors = async () => {
             if (!studentDetails?.studentEmail) {
@@ -58,231 +56,205 @@ function Admin() {
             }
             try {
                 const response = await API.get(`/supervisors/${studentDetails.studentEmail}`);
-                setSupervisors(response.data);
+                setSupervisors(response.data || []);
             } catch (error) {
                 setError('Failed to fetch supervisors');
             }
         };
 
         fetchReviewers();
-        fetchSupervisors(); // Fetch supervisors only for the selected student
+        fetchSupervisors();
     }, [studentDetails]);
 
     const filteredReviewers = reviewers.filter((r) =>
-        r.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        r.email.toLowerCase().includes(searchTerm.toLowerCase())
+        (r.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (r.email || '').toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     const handleDownload = () => {
         if (studentDetails?.proposalLink) {
+            setTileMessage('proposal', '');
             window.open(studentDetails.proposalLink, "_blank");
         } else {
-            setError("Proposal link not available");
+            setTileMessage('proposal', "Proposal link not available");
         }
     };
 
     const handleDownloadApplication = () => {
         const link = studentDetails?.applicationFormLink;
-        if (link) window.open(link, "_blank");
-        else setError("Application form not available");
+        if (link) {
+            setTileMessage('application', '');
+            window.open(link, "_blank");
+        } else {
+            setTileMessage('application', "Application form not available");
+        }
     };
 
     const handleDownload2 = () => {
         if (studentDetails?.reviewReportA) {
+            setTileMessage('reviewReport', '');
             window.open(studentDetails.reviewReportA, "_blank");
-
         } else {
-            setError("Proposal link not available");
+            setTileMessage('reviewReport', "Review report not available");
         }
     };
 
-    useEffect(() => {
-        console.log("Admin studentDetails:", studentDetails);
-    }, [studentDetails]);
+    // ✅ NEW: select up to 2 reviewers
+    const handleSelectReviewer = (reviewer) => {
+        setError('');
+        setTileMessage('reviewers', '');
 
-    const handleDownload1 = () => {
-        if (studentDetails?.drive_view_link) {
-            window.open(studentDetails.drive_view_link, "_blank");
-        } else {
-            setError("Proposal link not available");
-        }
-    };
+        if (!reviewer?.email) return;
 
-    const handleReviewerChange = (event) => {
-        const selectedId = event.target.value;
-        console.log('Selected ID:', selectedId); // Debug log
-
-        if (!selectedId) {
-            setSelectedReviewer('');
-            setSelectedReviewerEmail('');
+        if (selectedReviewerEmails.includes(reviewer.email)) {
+            setShowSuggestions(false);
             return;
         }
 
-        const reviewer = reviewers.find(r => r.id.toString() === selectedId);
-        console.log('Found reviewer:', reviewer); // Debug log
-
-        if (reviewer) {
-            setSelectedReviewer(selectedId);
-            setSelectedReviewerEmail(reviewer.email);
-            setError('');
-        } else {
-            setError('Reviewer not found');
-            setSelectedReviewer('');
-            setSelectedReviewerEmail('');
+        if (selectedReviewerEmails.length >= 2) {
+            setTileMessage('reviewers', "You can select only two reviewers");
+            setShowSuggestions(false);
+            return;
         }
-    };
 
-    const handleSelectReviewer = (reviewer) => {
-        setSelectedReviewer(reviewer.id.toString());
-        setSelectedReviewerEmail(reviewer.email);
-        setSearchTerm(`${reviewer.name} (${reviewer.email})`); // show selected name in input
+        setSelectedReviewers((prev) => [...prev, reviewer]);
+        setSelectedReviewerEmails((prev) => [...prev, reviewer.email]);
+
+        setSearchTerm(''); // clear for selecting next reviewer
         setShowSuggestions(false);
-        setError('');
     };
 
+    // ✅ NEW: remove selected reviewer
+    const handleRemoveReviewer = (emailToRemove) => {
+        setSelectedReviewers((prev) => prev.filter((r) => r.email !== emailToRemove));
+        setSelectedReviewerEmails((prev) => prev.filter((e) => e !== emailToRemove));
+    };
 
     const handleSendProposal = async () => {
         try {
             setError('');
-            console.log('Current state:', { // Debug log
-                selectedReviewer,
-                selectedReviewerEmail,
-                studentDetails
-            });
+            setTileMessage('reviewers', '');
 
-            if (!selectedReviewerEmail) {
-                setError("Please select a reviewer");
+            if (selectedReviewerEmails.length !== 2) {
+                setTileMessage('reviewers', "Please select two reviewers");
                 return;
             }
 
             if (!studentDetails?.studentName || !studentDetails?.studentEmail || !studentDetails?.proposalLink) {
-                setError("Student details or proposal link not available");
+                setTileMessage('reviewers', "Student details or proposal link not available");
                 return;
             }
 
-            //Generate evaluation form link dynamically
-            const evaluationFormLink = `http://localhost:3000/EvaluationForm?student=${encodeURIComponent(studentDetails.studentEmail)}&reviewer=${encodeURIComponent(selectedReviewerEmail)}`;
+            const evaluationFormLink = `http://localhost:3000/EvaluationForm`;
 
             const response = await API.post('/send-proposal', {
-                reviewerEmail: selectedReviewerEmail,
+                reviewerEmails: selectedReviewerEmails, // ✅ array of 2 emails
                 studentName: studentDetails.studentName,
                 studentEmail: studentDetails.studentEmail,
                 proposalLink: studentDetails.proposalLink,
-                evaluationFormLink: evaluationFormLink  // Sending the form link
+                evaluationFormLink
             });
 
             if (response.data.status === 'Success') {
-                alert("Proposal sent successfully to reviewer");
+                setTileMessage('reviewers', "Proposal sent successfully to two reviewers");
             } else {
                 throw new Error(response.data.error || "Failed to send proposal");
             }
         } catch (error) {
             console.error('Error sending proposal:', error);
-            setError(error.response?.data?.error || "Failed to send proposal to reviewer");
+            setTileMessage('reviewers', error.response?.data?.error || "Failed to send proposal to reviewers");
         }
     };
-
-    const handleSendProposal1 = async () => {
-        try {
-            setError('');
-            console.log('Current state:', { // Debug log
-                selectedReviewer,
-                selectedReviewerEmail,
-                studentDetails
-            });
-
-            if (!selectedReviewerEmail) {
-                setError("Please select a reviewer");
-                return;
-            }
-
-            if (!studentDetails?.studentName || !studentDetails?.studentEmail || !studentDetails?.drive_view_link) {
-                setError("Student details or proposal link not available");
-                return;
-            }
-
-            const response = await API.post('/send-corrected-proposal', {
-                reviewerEmail: selectedReviewerEmail,
-                studentName: studentDetails.studentName,
-                studentEmail: studentDetails.studentEmail,
-                drive_view_link: studentDetails.drive_view_link
-            });
-
-            if (response.data.status === 'Success') {
-                alert("Proposal sent successfully to reviewer");
-            } else {
-                throw new Error(response.data.error || "Failed to send proposal");
-            }
-        } catch (error) {
-            console.error('Error sending proposal:', error);
-            setError(error.response?.data?.error || "Failed to send proposal to reviewer");
-        }
-    };
-
-
-    {/*const handleDocumentUpload = () => {
-    // Navigate to Review_Document_Upload page with student details
-    navigate('/Review_Document_Upload', {
-      state: {
-        studentDetails: studentDetails,
-        reviewerEmail: selectedReviewerEmail
-      }
-    });
-  };
-
-  if (loading) {
-      return <div>Loading...</div>;
-  }
-
-  if (!studentDetails) {
-      return <div>No student details available. Please select a student first.</div>;
-  }
-*/}
-
-
 
     const handleDocumentUpload1 = () => {
-        // Navigate to Review_Document_Upload page with student details
         navigate('/Approved_Prop_upload', {
             state: {
                 studentDetails: studentDetails,
-                reviewerEmail: selectedReviewerEmail
+                reviewerEmail: selectedReviewerEmails[0] || '' // kept for compatibility (if needed)
             }
         });
     };
 
-    if (loading) {
-        return <div>Loading...</div>;
-    }
-
-    if (!studentDetails) {
-        return <div>No student details available. Please select a student first.</div>;
-    }
+    if (loading) return <div>Loading...</div>;
+    if (!studentDetails) return <div>No student details available. Please select a student first.</div>;
 
     return (
         <div className='Admin'>
             <div className='studentdetails'>
-
                 <h3>Name   : {studentDetails.studentName}</h3>
                 <h3>Email  : {studentDetails.studentEmail}</h3>
                 <h3>Tel    : {studentDetails.tel}</h3>
-
             </div>
+
             <div className='student'>
-                <div>
+                <div className="action-tile">
+                    <div className="selection-header">
+                        <h3>Download Proposal</h3>
+                        <p>Open the uploaded research proposal for this student.</p>
+                    </div>
+                    {tileMessages.proposal && (
+                        <div className="error-message">
+                            {tileMessages.proposal}
+                        </div>
+                    )}
                     <button className='bttn' onClick={handleDownload}>
-                        Download the proposal
+                        Download the Proposal
                     </button>
                 </div>
-                <div>
+
+                <div className="action-tile">
+                    <div className="selection-header">
+                        <h3>Download Application</h3>
+                        <p>Open the student's submitted application form.</p>
+                    </div>
+                    {tileMessages.application && (
+                        <div className="error-message">
+                            {tileMessages.application}
+                        </div>
+                    )}
                     <button className='bttn' onClick={handleDownloadApplication}>
                         Download the Application
                     </button>
                 </div>
+
                 <div className="sellection">
-                    {error && <div className="error-message" style={{ color: 'white', marginBottom: '5px', fontSize: '15px', marginLeft: '10px', marginTop: '10px' }}>{error}</div>}
+                    <div className="selection-header">
+                        <h3>Select Reviewers</h3>
+                        <p>Choose two reviewers and send the proposal for evaluation.</p>
+                    </div>
+                    {tileMessages.reviewers && (
+                        <div className="error-message">
+                            {tileMessages.reviewers}
+                        </div>
+                    )}
+
                     {/* ✅ AUTOCOMPLETE SEARCH INPUT */}
-                    <div style={{ position: "relative", width: "100%" }}>
+                    <div className="reviewer-picker">
+                        {/* ✅ Selected reviewer chips */}
+                        <div className="selected-reviewers">
+                            {selectedReviewers.map((r) => (
+                                <div
+                                    key={r.email}
+                                    className="reviewer-chip"
+                                >
+                                    <span>{r.name} ({r.email})</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleRemoveReviewer(r.email)}
+                                        className="remove-reviewer-btn"
+                                        aria-label="Remove reviewer"
+                                    >
+                                        ×
+                                    </button>
+                                </div>
+                            ))}
+                            {selectedReviewers.length === 0 && (
+                                <div className="selection-placeholder">
+                                    No reviewers selected yet.
+                                </div>
+                            )}
+                        </div>
+
                         <input
                             type="text"
                             placeholder="Type reviewer name or email..."
@@ -293,109 +265,59 @@ function Admin() {
                             }}
                             onFocus={() => setShowSuggestions(true)}
                             className="select_block"
-                            style={{ marginBottom: "10px" }}
                         />
 
                         {/* ✅ suggestions list while typing */}
                         {showSuggestions && searchTerm.trim() !== "" && (
-                            <div
-                                style={{
-                                    position: "absolute",
-                                    top: "100%",
-                                    left: 0,
-                                    right: 0,
-                                    background: "white",
-                                    border: "1px solid #ccc",
-                                    borderRadius: "6px",
-                                    marginTop: "4px",
-                                    maxHeight: "180px",
-                                    overflowY: "auto",
-                                    zIndex: 9999,
-                                }}
-                            >
+                            <div className="reviewer-suggestions">
                                 {filteredReviewers.length > 0 ? (
                                     filteredReviewers.map((reviewer) => (
                                         <div
                                             key={reviewer.id}
                                             onClick={() => handleSelectReviewer(reviewer)}
-                                            style={{
-                                                padding: "10px",
-                                                cursor: "pointer",
-                                                borderBottom: "1px solid #eee",
-                                            }}
+                                            className="reviewer-suggestion-item"
                                         >
-                                            <div style={{ fontWeight: "600" }}>{reviewer.name}</div>
-                                            <div style={{ fontSize: "12px", color: "#555" }}>{reviewer.email}</div>
+                                            <div className="reviewer-name">{reviewer.name}</div>
+                                            <div className="reviewer-email">{reviewer.email}</div>
                                         </div>
                                     ))
                                 ) : (
-                                    <div style={{ padding: "10px", color: "#777" }}>No reviewers found</div>
+                                    <div className="no-reviewers-found">No reviewers found</div>
                                 )}
                             </div>
                         )}
                     </div>
+
                     <button
                         className='bttnadmin'
                         onClick={handleSendProposal}
-                        disabled={!selectedReviewer || !studentDetails.proposalLink}
+                        disabled={selectedReviewerEmails.length !== 2 || !studentDetails.proposalLink}
                     >
-                        Send The proposal
+                        Send The Proposal
                     </button>
                 </div>
-                <div>
 
-                    <button
-                        onClick={handleDownload2}
-                        className='bttn'>Download Review Report</button>
+                <div className="action-tile">
+                    <div className="selection-header">
+                        <h3>Download Review Report</h3>
+                        <p>Open the latest submitted review report for this student.</p>
+                    </div>
+                    {tileMessages.reviewReport && (
+                        <div className="error-message">
+                            {tileMessages.reviewReport}
+                        </div>
+                    )}
+                    <button onClick={handleDownload2} className='bttn'>
+                        Download Review Report
+                    </button>
                 </div>
             </div>
-
-
-
-            {/* <div className='student'>
-              <div>
-                  <button className='bttn' onClick={handleDownload1}>
-                      Download Corrected proposal
-                  </button>
-              </div>
-              <div className="sellection">
-                  {error && <div className="error-message" style={{ color: 'red', marginBottom: '10px' }}>{error}</div>}
-                  <select 
-                      value={selectedReviewer}
-                      onChange={handleReviewerChange}
-                      className="select_block"
-                  >
-                      <option value="">Select a reviewer</option>
-                      {reviewers.map((reviewer) => (
-                          <option 
-                              key={reviewer.id} 
-                              value={reviewer.id.toString()}
-                          >
-                              {reviewer.name}
-                          </option>
-                      ))}
-                  </select>
-                  <button 
-                      className='bttn1' 
-                      onClick={handleSendProposal1}
-                      disabled={!selectedReviewer || !studentDetails.drive_view_link}
-                  >
-                      Send The Corrected proposal
-                  </button>
-              </div>
-              <div>
-                  
-                  <button 
-                  onClick={handleDocumentUpload1}
-                  className='bttn'>Upload the Approved Proposal</button>
-              </div>
-          </div> */}
 
             <div className="containerR">
                 <div className='ridercontainer'>
                     <h2 className="titleS">Supervisors List</h2>
-
                 </div>
+
                 <div className="table-containerR">
                     <table className="reviewers-table">
                         <thead>
