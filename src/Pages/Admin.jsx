@@ -145,7 +145,7 @@ function Admin() {
                 return;
             }
 
-            const evaluationFormLink = `http://localhost:3000/EvaluationForm`;
+            const evaluationFormLink = `http://172.18.2.39:3000/EvaluationForm`;
 
             const response = await API.post('/send-proposal', {
                 reviewerEmails: selectedReviewerEmails, // ✅ array of 2 emails

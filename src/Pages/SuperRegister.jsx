@@ -7,7 +7,7 @@ import Footer from '../components/Footer'
 import './superregister.css'
 
 export default function SuperRegister() {
-    const [url, setUrl] = useState('http://localhost:3000/SuperRegister');
+    const [url, setUrl] = useState('http://172.18.2.39:3000/SuperRegister');
     const [registerValues, setRegisterValues] = useState({
         name: '',
         email: '',
